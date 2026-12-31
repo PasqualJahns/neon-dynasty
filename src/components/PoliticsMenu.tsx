@@ -1,4 +1,5 @@
 import { OFFICES } from '../data/gameData';
+import { OFFICE_VICTORY_LEVEL } from '../data/constants';
 import { sound } from '../utils/soundEngine';
 import { useGame } from '../context/GameContext';
 
@@ -57,6 +58,8 @@ export default function PoliticsMenu({
                           ...prev,
                           credits: prev.credits - office.cost,
                           officeIdx: office.id,
+                          victory: office.id === OFFICE_VICTORY_LEVEL,
+                          victoryAtTurn: office.id === OFFICE_VICTORY_LEVEL ? prev.turn : prev.victoryAtTurn,
                           logs: ['[Monat ' + prev.turn + '] Beförderung zum ' + office.title + '!', ...prev.logs.slice(0, 14)]
                         }));
                       }}

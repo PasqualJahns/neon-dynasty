@@ -7,8 +7,8 @@ import { Good, TradeGood, ProductionGood } from '../types/game';
 export const GOODS: Good[] = [
   { id: 'he3', name: 'He-3 Treibstoff', basePrice: 120, category: 'Rohstoff', marketSensitivity: 0.04 },
   { id: 'ore', name: 'Seltene Erden', basePrice: 180, category: 'Rohstoff', marketSensitivity: 0.03 },
-  { id: 'synthBio', name: 'Synth-Bio Nahrung', basePrice: 320, category: 'Veredelt', recipe: { he3: 1, ore: 1 }, marketSensitivity: 0.05 },
-  { id: 'synthWorkers', name: 'Synth-Workers', basePrice: 650, category: 'Hightech', recipe: { ore: 2, synthBio: 1 }, marketSensitivity: 0.06 },
+  { id: 'synthBio', name: 'Synth-Bio Nahrung', basePrice: 400, category: 'Veredelt', recipe: { he3: 1, ore: 1 }, marketSensitivity: 0.05 },
+  { id: 'synthWorkers', name: 'Synth-Workers', basePrice: 950, category: 'Hightech', recipe: { ore: 2, synthBio: 1 }, marketSensitivity: 0.06 },
 ];
 
 // ============================================================

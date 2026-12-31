@@ -1,10 +1,12 @@
 import { createContext, useContext, useReducer, useCallback, useEffect } from 'react';
-import type { GameState, Colony, Good, Updater, NoirEvent } from '../types/game';
+import type { GameState, Colony, Good, Updater, NoirEvent, Rival } from '../types/game';
 import type { EmployeeRole, Employee } from '../types/state';
 import { INITIAL_STATE, STORAGE_KEY } from '../data/gameData';
+import { CREDIT_INTEREST_RATE, CREDIT_LOAN_DUE_TURNS } from '../data/constants';
 
 import {
   travelAction,
+  transportGoodsAction,
   buyAction,
   sellAction,
   sellToColonyAction,
@@ -39,6 +41,34 @@ import {
   tickWeather,
 } from '../services/weatherActions';
 import { triggerRandomEvent } from '../services/eventActions';
+import {
+  travelToOffworld,
+  emigrateToOffworld,
+  discoverOffworldColony,
+} from '../services/offworldActions';
+import {
+  tickCorporationEvent,
+  tickActiveCorporationEvent,
+  applyEventPriceModifier,
+} from '../services/corporationEvents';
+import {
+  acceptMissionAction,
+  completeMissionAction,
+  failMissionAction,
+  tickMissionsAction,
+} from '../services/missionActions';
+import { generateMissions } from '../data/missions';
+import { processYearEnd } from '../data/yearEnd';
+import { advertiseAction, marryAction } from '../services/advertisingActions';
+import {
+  startCourtCase,
+  hireLawyer,
+  pleadGuilty,
+  deliverVerdict,
+  beginCourtNegotiation,
+  negotiateCourtCase,
+  concludeCourtNegotiation,
+} from '../services/courtActions';
 
 interface GameContextType {
   gameState: GameState;
@@ -46,6 +76,7 @@ interface GameContextType {
   colony: Colony;
   usedCargo: number;
   credits: number;
+  heat: number;
   employees: Employee[];
   employeeSlots: number;
   weather: GameState['weather'];
@@ -53,8 +84,27 @@ interface GameContextType {
   employeeReplicantStatus: GameState['employeeReplicantStatus'];
   activeReplicantHunt: GameState['activeReplicantHunt'];
   replicantBountiesCollected: GameState['replicantBountiesCollected'];
+  currentRealm: GameState['currentRealm'];
+  offworldColonies: GameState['offworldColonies'];
+  corporationEvent: GameState['corporationEvent'];
+  emigrated: GameState['emigrated'];
+  missions: GameState['missions'];
+  generateMissions: (count?: number) => void;
+  acceptMission: (missionId: string) => void;
+  completeMission: (missionId: string) => void;
+  failMission: (missionId: string) => void;
+  travelToOffworld: (colonyId: string) => void;
+  emigrateToOffworld: (colonyId: string) => void;
+  discoverOffworldColony: (colonyId: string) => void;
+  applyEventPriceModifier: (basePrice: number, goodId: string) => number;
   getPrice: (colony: Colony, good: Good) => number;
   travel: (targetId: string) => void;
+  transportGoods: (
+    shipId: string,
+    targetColonyId: string,
+    goodId: string,
+    amount: number,
+  ) => void;
   buy: (good: Good, amount?: number) => void;
   sell: (good: Good, amount?: number) => void;
   sellToColony: (goodId: string, amount: number, targetColonyId: string) => void;
@@ -70,12 +120,14 @@ interface GameContextType {
   saveGame: () => void;
   loadGame: () => boolean;
   wait: () => void;
+  waitMultipleTurns: (turns: number) => void;
   takeLoan: (amount: number) => void;
   repayLoan: (amount: number) => void;
   updateHeat: (delta: number) => void;
   updateFactionReputation: (factionId: string, delta: number) => void;
   buyStock: (stockId: string, amount: number) => void;
   sellStock: (stockId: string, amount: number) => void;
+  rivals: Rival[];
   hireEmployee: (role: string) => void;
   fireEmployee: (employeeId: string) => void;
   openBranchOffice: (colonyId: string) => void;
@@ -83,6 +135,30 @@ interface GameContextType {
   voightKampffTest: (employeeId: string) => void;
   createReplicantHunt: () => void;
   completeReplicantHunt: (success: boolean) => void;
+  advertise: () => void;
+  marry: (rivalId: string) => void;
+  advertisingActive: boolean;
+  advertisingUntilTurn: number;
+  advertisingColonyId: string | null;
+  marriedTo: string | null;
+  weddingTurn: number | null;
+  /* Gericht */
+  courtCaseActive: boolean;
+  courtCaseUntilTurn: number;
+  courtCaseSeverity: 'low' | 'medium' | 'high';
+  courtCaseLawyer: 'none' | 'cheap' | 'expensive' | 'prestige';
+  courtCaseVerdict: 'none' | 'acquitted' | 'fined' | 'jailed';
+  courtCasePhase: 'idle' | 'negotiation' | 'verdict';
+  courtCaseRound: number;
+  courtCaseInfluence: number;
+  courtCaseNegotiationLog: string[];
+  hireLawyer: (lawyerType: 'cheap' | 'expensive' | 'prestige') => void;
+  pleadGuilty: () => void;
+  deliverVerdict: () => void;
+  startCourtCase: (severity: 'low' | 'medium' | 'high') => void;
+  beginCourtNegotiation: () => void;
+  negotiateCourtCase: (choice: 'friendly' | 'aggressive' | 'bribe' | 'silent' | 'emotional') => void;
+  concludeCourtNegotiation: () => void;
   activeEvent: NoirEvent | null;
   eventHistory: string[];
   respondToEvent: (choiceIndex: number) => void;
@@ -93,6 +169,125 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 function gameReducer(state: GameState, updater: Updater<GameState>): GameState {
   const change = typeof updater === 'function' ? updater(state) : updater;
   return { ...state, ...change };
+}
+
+/**
+ * Führt einen kompletten Spiel-Tick aus: Tag/Nacht-Wechsel, Zinsen, Aktienkurse,
+ * Löhne, Wetter, Korporations-Events und abgelaufene Kopfgeld-Jagden.
+ * Reine Zustands-Transformation (ohne UI-Log-Ausgabe).
+ */
+export function advanceTurn(state: GameState): GameState {
+  const nextTurn = (state.turn || 1) + 1;
+  const nextTimeOfDay = state.timeOfDay === 'day' ? 'night' : 'day';
+  const interest = Math.floor(((state.loanAmount || 0) * (state.loanInterestRate || CREDIT_INTEREST_RATE)) * 100) / 100;
+  const nextCredits = Math.max(0, (state.credits || 0) - interest);
+  const nextLoanAmount = interest > 0 ? (state.loanAmount || 0) + interest : state.loanAmount || 0;
+  const nextHeat = Math.max(0, (state.heat || 0) - 1);
+  const nextStockPrices: Record<string, number> = {};
+  for (const [id, price] of Object.entries(state.stockPrices || {})) {
+    const change = (Math.random() * 6 - 3) / 100;
+    nextStockPrices[id] = Math.round((price * (1 + change)) * 100) / 100;
+  }
+
+  let nextState: Partial<GameState> = {
+    turn: nextTurn,
+    timeOfDay: nextTimeOfDay,
+    credits: nextCredits,
+    loanAmount: nextLoanAmount,
+    heat: nextHeat,
+    stockPrices: nextStockPrices,
+    logs: [
+      interest > 0
+        ? `[Turn ${nextTurn}] Zinsen ${interest.toLocaleString('de-DE')} CR fällig. Heat ${nextHeat}.`
+        : `[Turn ${nextTurn}] Zeit vergangen. Heat ${nextHeat}.`,
+      ...state.logs.slice(0, 14),
+    ],
+  };
+
+  const event = triggerRandomEvent({
+    ...state,
+    ...nextState,
+    turn: nextTurn,
+    heat: nextHeat,
+  } as GameState);
+  if (event) {
+    nextState.activeEvent = event;
+    nextState.logs = [
+      `⚡ Ereignis: ${event.title}`,
+      ...(nextState.logs || []).slice(0, 14),
+    ];
+  }
+
+  const wages = payEmployeeWagesAction(state);
+  if (wages.credits !== undefined) nextState.credits = wages.credits;
+  if (wages.logs) nextState.logs = [...(wages.logs || []), ...(nextState.logs || [])].slice(0, 15);
+
+  const weatherUpdate = tickWeather(state);
+  if (weatherUpdate.weather !== undefined) nextState.weather = weatherUpdate.weather;
+  if (weatherUpdate.weatherTurns !== undefined) nextState.weatherTurns = weatherUpdate.weatherTurns;
+  if (weatherUpdate.heat !== undefined) nextState.heat = weatherUpdate.heat;
+  if (weatherUpdate.logs) nextState.logs = [...(weatherUpdate.logs || []), ...(nextState.logs || [])].slice(0, 15);
+
+  // Korporations-Event: erst ticken (falls aktiv), sonst neu spawnen
+  if (state.corporationEvent) {
+    const ticked = tickActiveCorporationEvent(state);
+    nextState.corporationEvent = ticked.event;
+    nextState.heat = Math.min(100, Math.max(0, (nextState.heat || 0) + ticked.heatDelta));
+    if (ticked.repDelta && Object.keys(ticked.repDelta).length > 0) {
+      const repUpdates: Record<string, number> = {};
+      for (const [faction, delta] of Object.entries(ticked.repDelta)) {
+        repUpdates[faction] = Math.min(
+          100,
+          Math.max(-100, (nextState.factionReputation?.[faction] || 50) + delta),
+        );
+      }
+      nextState.factionReputation = { ...nextState.factionReputation, ...repUpdates };
+    }
+    if (ticked.logs.length > 0) {
+      nextState.logs = [...ticked.logs, ...(nextState.logs || [])].slice(0, 15);
+    }
+  } else {
+    const corpEventResult = tickCorporationEvent(state);
+    if (corpEventResult.event) {
+      nextState.corporationEvent = corpEventResult.event;
+      nextState.heat = Math.min(100, Math.max(0, (nextState.heat || 0) + corpEventResult.heatDelta));
+      const repUpdates: Record<string, number> = {};
+      for (const [faction, delta] of Object.entries(corpEventResult.event.reputationDelta)) {
+        repUpdates[faction] = Math.min(
+          100,
+          Math.max(-100, (nextState.factionReputation?.[faction] || 50) + delta),
+        );
+      }
+      nextState.factionReputation = { ...nextState.factionReputation, ...repUpdates };
+      nextState.logs = [
+        ...(corpEventResult.logs || []),
+        ...(nextState.logs || []),
+      ].slice(0, 15);
+    }
+  }
+
+  const hunt = nextState.activeReplicantHunt;
+  if (hunt && (nextState.turn || 1) >= hunt.deadline) {
+    const failed = completeReplicantHunt(state, false);
+    if (failed) {
+      nextState.activeReplicantHunt = failed.activeReplicantHunt;
+      nextState.heat = failed.heat ?? nextState.heat;
+      nextState.factionReputation = failed.factionReputation ?? nextState.factionReputation;
+      nextState.logs = [...(failed.logs || []), ...(nextState.logs || [])].slice(0, 15);
+    }
+  }
+
+  const missionsTick = tickMissionsAction(state);
+  if (missionsTick.missions) nextState.missions = missionsTick.missions;
+  if (missionsTick.logs) nextState.logs = [...(missionsTick.logs || []), ...(nextState.logs || [])].slice(0, 15);
+
+  const result = { ...state, ...nextState } as GameState;
+  const crossedYear =
+    Math.floor(((state.turn || 1) - 1) / 12) !== Math.floor(((result.turn || 1) - 1) / 12);
+  if (crossedYear) {
+    return processYearEnd(result);
+  }
+  return result;
 }
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
@@ -132,6 +327,19 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       dispatchAction((state) => travelAction(state, targetId));
     },
     [dispatchAction],
+  );
+
+  const transportGoods = useCallback(
+    (
+      shipId: string,
+      targetColonyId: string,
+      goodId: string,
+      amount: number,
+    ) => {
+      dispatchAction((state) => transportGoodsAction(state, shipId, targetColonyId, goodId, amount));
+      addLog(`Waren per Schiff transportiert (${amount}x ${goodId}).`);
+    },
+    [dispatchAction, addLog],
   );
 
   const buy = useCallback(
@@ -199,80 +407,27 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   );
 
   const wait = useCallback(() => {
-    let nextTimeOfDay: 'day' | 'night' = 'day';
-    dispatchAction((prev) => {
-      const nextTurn = (prev.turn || 1) + 1;
-      nextTimeOfDay = prev.timeOfDay === 'day' ? 'night' : 'day';
-      const interest = Math.floor(((prev.loanAmount || 0) * (prev.loanInterestRate || 0.05)) * 100) / 100;
-      const nextCredits = Math.max(0, (prev.credits || 0) - interest);
-      const nextLoanAmount = interest > 0 ? (prev.loanAmount || 0) + interest : prev.loanAmount || 0;
-      const nextHeat = Math.max(0, (prev.heat || 0) - 1);
-      const nextStockPrices: Record<string, number> = {};
-      for (const [id, price] of Object.entries(prev.stockPrices || {})) {
-        const change = (Math.random() * 6 - 3) / 100;
-        nextStockPrices[id] = Math.round((price * (1 + change)) * 100) / 100;
-      }
-
-      const nextState: Partial<GameState> = {
-        turn: nextTurn,
-        timeOfDay: nextTimeOfDay,
-        credits: nextCredits,
-        loanAmount: nextLoanAmount,
-        heat: nextHeat,
-        stockPrices: nextStockPrices,
-        logs: [
-          interest > 0
-            ? `[Turn ${nextTurn}] Zinsen ${interest.toLocaleString('de-DE')} CR fällig. Heat ${nextHeat}.`
-            : `[Turn ${nextTurn}] Zeit vergangen. Heat ${nextHeat}.`,
-          ...prev.logs.slice(0, 14),
-        ],
-      };
-
-      // Zufälliges Event auslösen (basierend auf neuem State)
-      const event = triggerRandomEvent({
-        ...prev,
-        ...nextState,
-        turn: nextTurn,
-        heat: nextHeat,
-      } as GameState);
-      if (event) {
-        nextState.activeEvent = event;
-        nextState.logs = [
-          `⚡ Ereignis: ${event.title}`,
-          ...(nextState.logs || []).slice(0, 14),
-        ];
-      }
-
-      // Mitarbeitergehälter abziehen
-      const wages = payEmployeeWagesAction(nextState as GameState);
-      if (wages.credits !== undefined) nextState.credits = wages.credits;
-      if (wages.logs) nextState.logs = [...(wages.logs || []), ...(nextState.logs || [])].slice(0, 15);
-
-      // Wetter-Tick pro Turn
-      const weatherUpdate = tickWeather(nextState as GameState);
-      if (weatherUpdate.weather !== undefined) nextState.weather = weatherUpdate.weather;
-      if (weatherUpdate.weatherTurns !== undefined) nextState.weatherTurns = weatherUpdate.weatherTurns;
-      if (weatherUpdate.heat !== undefined) nextState.heat = weatherUpdate.heat;
-      if (weatherUpdate.logs) nextState.logs = [...(weatherUpdate.logs || []), ...(nextState.logs || [])].slice(0, 15);
-
-      // Abgelaufene Replicant-Jagd automatisch fehlschlagen lassen
-      const hunt = nextState.activeReplicantHunt;
-      if (hunt && (nextState.turn || 1) >= hunt.deadline) {
-        const failed = completeReplicantHunt(nextState as GameState, false);
-        if (failed) {
-          nextState.activeReplicantHunt = failed.activeReplicantHunt;
-          nextState.heat = failed.heat ?? nextState.heat;
-          nextState.factionReputation = failed.factionReputation ?? nextState.factionReputation;
-          nextState.logs = [...(failed.logs || []), ...(nextState.logs || [])].slice(0, 15);
-        }
-      }
-
-      return nextState;
-    });
+    dispatchAction((prev) => advanceTurn(prev));
+    const nextTimeOfDay = gameState.timeOfDay === 'day' ? 'night' : 'day';
     addLog(
-      `Warte: Turn ${(gameState.turn || 1) + 1}, ${nextTimeOfDay === 'day' ? 'Tag' : 'Nacht'}.`,
+      `Warte: Turn ${(gameState.turn || 1) + 1} (${nextTimeOfDay === 'day' ? 'Tag' : 'Nacht'}).`,
     );
-  }, [dispatchAction, addLog, gameState.turn, gameState.timeOfDay]);
+  }, [dispatchAction, addLog, advanceTurn, gameState.turn, gameState.timeOfDay]);
+
+  const waitMultipleTurns = useCallback(
+    (turns: number) => {
+      if (turns <= 0) return;
+      dispatchAction((prev) => {
+        let state = prev;
+        for (let i = 0; i < turns; i++) {
+          state = advanceTurn(state);
+        }
+        return state;
+      });
+      addLog(`Zeit gesprungen: ${turns} Turns vergangen.`);
+    },
+    [dispatchAction, addLog, advanceTurn],
+  );
 
   const takeLoan = useCallback(
     (amount: number) => {
@@ -280,7 +435,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       dispatchAction((prev) => ({
         credits: (prev.credits || 0) + amount,
         loanAmount: (prev.loanAmount || 0) + amount,
-        loanDueTurn: (prev.turn || 1) + 12, // Rückzahlung in 12 Turns
+        loanDueTurn: (prev.turn || 1) + CREDIT_LOAN_DUE_TURNS, // Rückzahlung in CREDIT_LOAN_DUE_TURNS Turns
         logs: [
           `[Turn ${prev.turn}] Kredit über ${amount.toLocaleString('de-DE')} CR aufgenommen.`,
           ...prev.logs.slice(0, 14),
@@ -444,6 +599,126 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     [dispatchAction, addLog],
   );
 
+  const advertiseCb = useCallback(() => {
+    dispatchAction((prev) => advertiseAction(prev));
+    addLog('Werbekampagne gestartet.');
+  }, [dispatchAction, addLog]);
+
+  const marryCb = useCallback(
+    (rivalId: string) => {
+      dispatchAction((prev) => marryAction(prev, rivalId));
+      addLog('Hochzeit durchgeführt.');
+    },
+    [dispatchAction, addLog],
+  );
+
+  const hireLawyerCb = useCallback(
+    (lawyerType: 'cheap' | 'expensive' | 'prestige') => {
+      dispatchAction((prev) => hireLawyer(prev, lawyerType));
+      addLog(`Anwalt engagiert: ${lawyerType}.`);
+    },
+    [dispatchAction, addLog],
+  );
+
+  const pleadGuiltyCb = useCallback(() => {
+    dispatchAction((prev) => pleadGuilty(prev));
+    addLog('Geständnis abgelegt.');
+  }, [dispatchAction, addLog]);
+
+  const deliverVerdictCb = useCallback(() => {
+    dispatchAction((prev) => deliverVerdict(prev));
+    addLog('Urteil gefällt.');
+  }, [dispatchAction, addLog]);
+
+  const startCourtCaseCb = useCallback(
+    (severity: 'low' | 'medium' | 'high') => {
+      dispatchAction((prev) => startCourtCase(prev, severity));
+      addLog(`Test: Gerichtliche Vorladung (${severity}) ausgelöst.`);
+    },
+    [dispatchAction, addLog],
+  );
+
+  const beginCourtNegotiationCb = useCallback(() => {
+    dispatchAction((prev) => beginCourtNegotiation(prev));
+    addLog('Verhandlung begonnen.');
+  }, [dispatchAction, addLog]);
+
+  const negotiateCourtCaseCb = useCallback(
+    (choice: 'friendly' | 'aggressive' | 'bribe' | 'silent' | 'emotional') => {
+      dispatchAction((prev) => negotiateCourtCase(prev, choice));
+      addLog(`Verhandlungsentscheidung: ${choice}.`);
+    },
+    [dispatchAction, addLog],
+  );
+
+  const concludeCourtNegotiationCb = useCallback(() => {
+    dispatchAction((prev) => concludeCourtNegotiation(prev));
+    addLog('Urteil gefällt.');
+  }, [dispatchAction, addLog]);
+
+  const travelToOffworldCb = useCallback(
+    (colonyId: string) => {
+      dispatchAction((prev) => travelToOffworld(prev, colonyId));
+      addLog(`Sprungtor-Reise zu ${colonyId} initiiert.`);
+    },
+    [dispatchAction, addLog],
+  );
+
+  const emigrateToOffworldCb = useCallback(
+    (colonyId: string) => {
+      dispatchAction((prev) => emigrateToOffworld(prev, colonyId));
+      addLog(`Emigration nach ${colonyId} durchgeführt.`);
+    },
+    [dispatchAction, addLog],
+  );
+
+  const discoverOffworldColonyCb = useCallback(
+    (colonyId: string) => {
+      dispatchAction((prev) => discoverOffworldColony(prev, colonyId));
+      addLog(`Erstkontakt mit Offworld-Colony ${colonyId}.`);
+    },
+    [dispatchAction, addLog],
+  );
+
+  const generateMissionsCb = useCallback(
+    (count: number = 3) => {
+      dispatchAction((prev) => generateMissions(prev, count));
+      addLog('Neue Missionen ausgeschrieben.');
+    },
+    [dispatchAction, addLog],
+  );
+
+  const acceptMissionCb = useCallback(
+    (missionId: string) => {
+      dispatchAction((prev) => acceptMissionAction(prev, missionId));
+      addLog('Mission angenommen.');
+    },
+    [dispatchAction, addLog],
+  );
+
+  const completeMissionCb = useCallback(
+    (missionId: string) => {
+      dispatchAction((prev) => completeMissionAction(prev, missionId));
+      addLog('Mission abgeschlossen.');
+    },
+    [dispatchAction, addLog],
+  );
+
+  const failMissionCb = useCallback(
+    (missionId: string) => {
+      dispatchAction((prev) => failMissionAction(prev, missionId));
+      addLog('Mission aufgegeben.');
+    },
+    [dispatchAction, addLog],
+  );
+
+  const applyEventPriceModifierCb = useCallback(
+    (basePrice: number, goodId: string) => {
+      return applyEventPriceModifier(basePrice, goodId, gameState.corporationEvent);
+    },
+    [applyEventPriceModifier, gameState.corporationEvent],
+  );
+
   const resetGame = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     dispatch(INITIAL_STATE);
@@ -464,7 +739,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return false;
       const saved = JSON.parse(raw) as GameState;
-      dispatch(saved);
+      dispatch({ ...INITIAL_STATE, ...saved });
       addLog('Spielstand geladen.');
       return true;
     } catch (err) {
@@ -484,9 +759,74 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
         const update: Partial<GameState> = {
           activeEvent: null,
-          eventHistory: [...prev.eventHistory, `Event "${event.title}": ${choice.log || choice.label}`],
+          eventHistory: [...(prev.eventHistory || []), `Event "${event.title}": ${choice.log || choice.label}`],
         };
 
+        // --- Transport-Überfall (Fugger 2 Logik) ---
+        if (event.id === 'transport_raid') {
+          const nextCargo = { ...prev.cargo };
+
+          if (choiceIndex === 0) {
+            // Kämpfen: 50% Erfolg
+            if (Math.random() < 0.5) {
+              update.eventHistory = [
+                ...(prev.eventHistory || []),
+                choice.logWin || 'Du hast die Räuber abgewehrt.',
+              ];
+            } else {
+              const keys = Object.keys(prev.cargo || {}).filter((k) => (prev.cargo || {})[k]! > 0);
+              if (keys.length > 0) {
+                const good = keys[Math.floor(Math.random() * keys.length)];
+                const lost = Math.ceil((prev.cargo[good] || 0) * (0.3 + Math.random() * 0.4));
+                nextCargo[good] = Math.max(0, (prev.cargo[good] || 0) - lost);
+                if (nextCargo[good] <= 0) delete nextCargo[good];
+              }
+              update.credits = (prev.credits || 0) + (choice.loseCredits || -500);
+              update.eventHistory = [
+                ...(prev.eventHistory || []),
+                choice.logLose || 'Die Räuber haben deine Ladung geplündert.',
+              ];
+            }
+          } else if (choiceIndex === 1) {
+            // Fliehen: 70% Erfolg
+            if (Math.random() < 0.7) {
+              update.credits = (prev.credits || 0) + (choice.winCredits || -200);
+              update.eventHistory = [
+                ...(prev.eventHistory || []),
+                choice.logWin || 'Du bist entkommen.',
+              ];
+            } else {
+              const keys = Object.keys(prev.cargo || {}).filter((k) => (prev.cargo || {})[k]! > 0);
+              if (keys.length > 0) {
+                const good = keys[Math.floor(Math.random() * keys.length)];
+                const lost = Math.ceil((prev.cargo[good] || 0) * (0.3 + Math.random() * 0.4));
+                nextCargo[good] = Math.max(0, (prev.cargo[good] || 0) - lost);
+                if (nextCargo[good] <= 0) delete nextCargo[good];
+              }
+              update.credits = (prev.credits || 0) + (choice.loseCredits || -500);
+              update.eventHistory = [
+                ...(prev.eventHistory || []),
+                choice.logLose || 'Die Flucht ist fehlgeschlagen.',
+              ];
+            }
+          } else if (choiceIndex === 2 && choice.creditDelta !== undefined) {
+            // Schutzgeld zahlen
+            update.credits = (prev.credits || 0) + choice.creditDelta;
+          }
+
+          const prevKeys = Object.keys(prev.cargo || {});
+          const nextKeys = Object.keys(nextCargo);
+          const cargoChanged =
+            prevKeys.length !== nextKeys.length ||
+            prevKeys.some((k) => nextCargo[k] !== (prev.cargo || {})[k]);
+          if (cargoChanged) {
+            update.cargo = nextCargo;
+          }
+
+          return { ...prev, ...update };
+        }
+
+        // --- Normale Event-Logik ---
         if (choice.creditDelta !== undefined) {
           update.credits = (prev.credits || 0) + choice.creditDelta;
         }
@@ -499,13 +839,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           if (success) {
             update.credits = (prev.credits || 0) + (choice.winCredits || 0);
             update.eventHistory = [
-              ...prev.eventHistory,
+              ...(prev.eventHistory || []),
               choice.logWin || 'Risiko erfolgreich.',
             ];
           } else {
             update.credits = (prev.credits || 0) + (choice.loseCredits || 0);
             update.eventHistory = [
-              ...prev.eventHistory,
+              ...(prev.eventHistory || []),
               choice.logLose || 'Risiko fehlgeschlagen.',
             ];
           }
@@ -524,6 +864,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     usedCargo,
     getPrice: (c, g) => getPrice(gameState, c, g),
     travel,
+    transportGoods,
     buy,
     sell,
     sellToColony,
@@ -539,6 +880,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     saveGame,
     loadGame,
     wait,
+    waitMultipleTurns,
     takeLoan,
     repayLoan,
     updateHeat,
@@ -552,7 +894,32 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     voightKampffTest,
     createReplicantHunt: createReplicantHuntCb,
     completeReplicantHunt: completeReplicantHuntCb,
+    advertise: advertiseCb,
+    marry: marryCb,
+    rivals: gameState.rivals,
+    advertisingActive: gameState.advertisingActive,
+    advertisingUntilTurn: gameState.advertisingUntilTurn,
+    advertisingColonyId: gameState.advertisingColonyId,
+    marriedTo: gameState.marriedTo,
+    weddingTurn: gameState.weddingTurn,
+    courtCaseActive: gameState.courtCaseActive,
+    courtCaseUntilTurn: gameState.courtCaseUntilTurn,
+    courtCaseSeverity: gameState.courtCaseSeverity,
+    courtCaseLawyer: gameState.courtCaseLawyer,
+    courtCaseVerdict: gameState.courtCaseVerdict,
+    courtCasePhase: gameState.courtCasePhase,
+    courtCaseRound: gameState.courtCaseRound,
+    courtCaseInfluence: gameState.courtCaseInfluence,
+    courtCaseNegotiationLog: gameState.courtCaseNegotiationLog,
+    hireLawyer: hireLawyerCb,
+    pleadGuilty: pleadGuiltyCb,
+    deliverVerdict: deliverVerdictCb,
+    startCourtCase: startCourtCaseCb,
+    beginCourtNegotiation: beginCourtNegotiationCb,
+    negotiateCourtCase: negotiateCourtCaseCb,
+    concludeCourtNegotiation: concludeCourtNegotiationCb,
     credits: gameState.credits,
+    heat: gameState.heat,
     employees: gameState.employees,
     employeeSlots: gameState.employeeSlots,
     weather: gameState.weather,
@@ -560,6 +927,19 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     employeeReplicantStatus: gameState.employeeReplicantStatus,
     activeReplicantHunt: gameState.activeReplicantHunt,
     replicantBountiesCollected: gameState.replicantBountiesCollected,
+    currentRealm: gameState.currentRealm,
+    offworldColonies: gameState.offworldColonies,
+    corporationEvent: gameState.corporationEvent,
+    emigrated: gameState.emigrated,
+    missions: gameState.missions,
+    generateMissions: generateMissionsCb,
+    acceptMission: acceptMissionCb,
+    completeMission: completeMissionCb,
+    failMission: failMissionCb,
+    travelToOffworld: travelToOffworldCb,
+    emigrateToOffworld: emigrateToOffworldCb,
+    discoverOffworldColony: discoverOffworldColonyCb,
+    applyEventPriceModifier: applyEventPriceModifierCb,
     activeEvent: gameState.activeEvent,
     eventHistory: gameState.eventHistory,
     respondToEvent,

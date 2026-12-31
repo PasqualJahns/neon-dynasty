@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import {
   COLONIES,
   PRODUCTION_GOODS,
@@ -9,12 +10,14 @@ import {
   MAX_SECTORS,
 } from '../../data/gameData';
 import { useGame } from '../../context/GameContext';
+import { sound } from '../../utils/soundEngine';
 
 const officeBonusMap: Record<number, number> = { 0: 1.00, 1: 1.05, 2: 1.10, 3: 1.15, 4: 1.20 };
 
 export function OfficeSubmenu() {
   const { gameState, dispatch } = useGame();
   const { officeIdx, production, productionPrices, cargo } = gameState;
+  const [sellLocalAmounts, setSellLocalAmounts] = useState<Record<string, number>>({});
 
   // Aktuelle Kolonie & Boni für Ausstoß-Berechnung
   const currentColonyId = gameState.locationId;
@@ -60,11 +63,41 @@ export function OfficeSubmenu() {
     });
   };
 
+  const handleSellLocal = (goodId: string, amount: number) => {
+    const stock = cargo[goodId] || 0;
+    if (amount <= 0 || stock < amount) {
+      sound.playError();
+      return;
+    }
+    const goodCfg = (PRODUCTION_GOODS as any[]).find((g: any) => g.id === goodId);
+    const price = productionPrices && productionPrices[goodId] !== undefined
+      ? productionPrices[goodId]
+      : goodCfg?.basePrice || 0;
+    const bonus = officeIdx >= 2 ? 1.15 : 1.00;
+    const revenue = Math.round(price * amount * bonus);
+
+    dispatch((prev: any) => {
+      const nextCargo = { ...prev.cargo };
+      nextCargo[goodId] = (nextCargo[goodId] || 0) - amount;
+      return {
+        ...prev,
+        credits: prev.credits + revenue,
+        cargo: nextCargo,
+        logs: [
+          `[Monat ${prev.turn}] ${amount}x ${goodCfg?.name} vor Ort verkauft. +${revenue} CR.`,
+          ...prev.logs.slice(0, 14),
+        ],
+      };
+    });
+    setSellLocalAmounts({ ...sellLocalAmounts, [goodId]: 1 });
+    sound.playClick();
+  };
+
   return (
     <div className="space-y-3">
 
 
-      <div className="border border-slate-700/30 bg-slate-900/30 rounded-lg p-3 max-h-64 overflow-y-auto">
+      <div className="border border-slate-700/30 bg-slate-900/30 rounded-lg p-3 max-h-[456px] overflow-y-auto">
         <h3 className="text-xs font-black text-cyan-400 mb-2 uppercase tracking-wider border-b border-slate-700/30 pb-0.5">
           Produktionsmanagement (Replikanten & Sektoren)
         </h3>
@@ -89,6 +122,7 @@ export function OfficeSubmenu() {
                 <th className="px-2 py-1 text-right">Replikanten</th>
                 <th className="px-2 py-1 text-right">Sektoren</th>
                 <th className="px-2 py-1 text-right">Preis</th>
+                <th className="px-2 py-1 text-right">Verkauf (Menge)</th>
                 <th className="px-2 py-1 text-right">Steuerung</th>
               </tr>
             </thead>
@@ -146,6 +180,29 @@ export function OfficeSubmenu() {
                       </div>
                     </td>
                     <td className="px-2 py-1 text-right text-slate-400">{s.price} CR</td>
+                    <td className="px-2 py-1 text-right">
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          min="1"
+                          max={s.stock}
+                          value={sellLocalAmounts[s.id] || 1}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            const v = Math.max(1, Math.min(s.stock, parseInt(e.target.value) || 1));
+                            setSellLocalAmounts({ ...sellLocalAmounts, [s.id]: v });
+                          }}
+                          className="w-12 bg-slate-800 border border-slate-600 rounded text-[9px] text-slate-200 px-1 py-0.5 text-right"
+                        />
+                        <button
+                          onClick={() => handleSellLocal(s.id, sellLocalAmounts[s.id] || 1)}
+                          disabled={(s.stock || 0) < 1}
+                          className="w-6 h-6 bg-slate-800 border border-slate-600 rounded text-[9px] text-cyan-300 hover:bg-slate-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          title="Vor Ort verkaufen"
+                        >
+                          V
+                        </button>
+                      </div>
+                    </td>
                     <td className="px-2 py-1 text-right">
                       <span className={utilization >= 100 ? 'text-rose-400' : utilization >= 80 ? 'text-amber-400' : 'text-cyan-400'}>
                         {utilization}%

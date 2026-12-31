@@ -31,6 +31,10 @@ export interface NoirEventChoice {
   logWin?: string;
   logLose?: string;
   log?: string;
+  /* Transport-Überfall: optionale Felder für Warenverlust */
+  raidGoodId?: string;
+  raidAmount?: number;
+  raidCredits?: number;
 }
 
 
@@ -44,7 +48,8 @@ export type ProductionSubmenu =
   | 'office'
   | 'ground'
   | 'fleet'
-  | 'atmospheric';
+  | 'atmospheric'
+  | 'travel';
 
 
 /* ------------------------------------------------------------------ */

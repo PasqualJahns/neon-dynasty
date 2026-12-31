@@ -1,11 +1,12 @@
 import type { GameState, Colony } from '../types/game';
+import { FACTORY_COST, CARGO_EXPANSION_COST } from '../data/constants';
 
 export const buildFactoryAction = (
   state: GameState,
   colony: Colony,
   goodId: string,
 ): Partial<GameState> | null => {
-  const cost = 12000;
+  const cost = FACTORY_COST;
   if (state.credits < cost) return null;
 
   return {
@@ -19,7 +20,7 @@ export const buildFactoryAction = (
 };
 
 export const expandCargoCapAction = (state: GameState): Partial<GameState> | null => {
-  const cost = 8000;
+  const cost = CARGO_EXPANSION_COST;
   if (state.credits < cost) return null;
 
   return {

@@ -58,6 +58,45 @@ export interface YearEndReport {
   ceoDied: boolean;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Missionssystem                                                    */
+/* ------------------------------------------------------------------ */
+export type MissionStatus = 'available' | 'active' | 'completed' | 'failed';
+export type MissionType = 'delivery' | 'smuggling' | 'espionage' | 'bounty' | 'sabotage';
+
+export interface MissionRequirement {
+  /** Zielware für Liefer-/Schmuggelmissionen */
+  goodId?: string;
+  /** Erforderliche Menge */
+  amount?: number;
+  /** Zielkolonie */
+  colonyId?: string;
+  /** Mindestreputation bei einer Faktion */
+  minReputation?: Record<string, number>;
+  /** Maximal erlaubtes Heat */
+  maxHeat?: number;
+}
+
+export interface Mission {
+  id: string;
+  title: string;
+  description: string;
+  type: MissionType;
+  status: MissionStatus;
+  client: string;
+  rewardCredits: number;
+  rewardReputation?: Record<string, number>;
+  deadlineTurn: number | null;
+  startTurn: number;
+  requirements: MissionRequirement;
+  progress: Record<string, number>;
+  failurePenalty?: {
+    credits?: number;
+    reputation?: number;
+    heat?: number;
+  };
+}
+
 export interface GameState {
   turn: number;
   credits: number;
@@ -140,6 +179,57 @@ export interface GameState {
   activeReplicantHunt: { targetId: string; targetName: string; reward: number; deadline: number; colonyId: string } | null;
   /** Gesammelte Kopfgeld-Belohnungen insgesamt */
   replicantBountiesCollected: number;
+  /* ------------------------------------------------------------------ */
+  /*  Phase 6: Offworld / Korporations-Events                           */
+  /* ------------------------------------------------------------------ */
+  /** Aktueller Spielbereich: 'earth' (Sonnen-System) oder 'offworld' */
+  currentRealm: 'earth' | 'offworld';
+  /** Offworld-Kolonien im Besitz oder entdeckt */
+  offworldColonies: Record<string, { turnDiscovered: number; level: number }>;
+  /** Aktives globales Korporations-Event oder null */
+  corporationEvent: {
+    id: string;
+    title: string;
+    description: string;
+    faction: 'tyrell' | 'wallace' | 'underworld';
+    turnsLeft: number;
+    priceModifier: Record<string, number>;
+    heatPerTurn: number;
+    reputationDelta: Record<string, number>;
+    spawnChance: number;
+    blockRepThreshold?: number;
+  } | null;
+  /** Spieler ist zu Offworld-Colonies emigriert (Spielende-Alternative) */
+  emigrated: boolean;
+  /** Sieg erreicht (Büro-Stufe 4 "Oberster Konzern-Gouverneur" gekauft) */
+  victory: boolean;
+  /** Turn, in dem der Sieg erreicht wurde */
+  victoryAtTurn: number | null;
+  /** Verfügbare, aktive, abgeschlossene und fehlgeschlagene Missionen */
+  missions: Mission[];
+  /* ------------------------------------------------------------------ */
+  /*  Werbung (Fugger 2 Logik)                                          */
+  /* ------------------------------------------------------------------ */
+  /** Ob eine Werbekampagne aktuell läuft */ advertisingActive: boolean;
+  /** Bis zu welchem Turn die Werbung gilt */ advertisingUntilTurn: number;
+  /** Kolonie, in der die Werbung geschaltet wurde */ advertisingColonyId: string | null;
+  /* ------------------------------------------------------------------ */
+  /*  Hochzeit / Allianz (Fugger 2 Logik)                               */
+  /* ------------------------------------------------------------------ */
+  /** ID der Rivalen-Familie, mit der der Spieler verheiratet ist */ marriedTo: string | null;
+  /** Turn der Hochzeit */ weddingTurn: number | null;
+  /* ------------------------------------------------------------------ */
+  /*  Gerichtsverhandlung (Fugger 2 Logik)                              */
+  /* ------------------------------------------------------------------ */
+  /** Ob ein Gerichtsprozess aktiv ist */ courtCaseActive: boolean;
+  /** Bis zu welchem Turn gilt die Vorladung */ courtCaseUntilTurn: number;
+  /** Schwere der Anklage: 'low' | 'medium' | 'high' */ courtCaseSeverity: 'low' | 'medium' | 'high';
+  /** Engagierter Anwalt: 'none' | 'cheap' | 'expensive' | 'prestige' */ courtCaseLawyer: 'none' | 'cheap' | 'expensive' | 'prestige';
+  /** Bereits vor Gericht erschienen / Urteil gefällt */ courtCaseVerdict: 'none' | 'acquitted' | 'fined' | 'jailed';
+  /** Verhandlungsphase: 'idle' | 'negotiation' | 'verdict' */ courtCasePhase: 'idle' | 'negotiation' | 'verdict';
+  /** Aktuelle Verhandlungsrunde (0-3) */ courtCaseRound: number;
+  /** Angesammlter Einfluss: positiv = günstig, negativ = ungünstig */ courtCaseInfluence: number;
+  /** Log der Verhandlungsentscheidungen */ courtCaseNegotiationLog: string[];
 }
 
 export interface Tutorial {

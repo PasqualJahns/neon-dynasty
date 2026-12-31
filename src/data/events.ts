@@ -28,4 +28,32 @@ export const NOIR_EVENTS: NoirEvent[] = [
       { label: 'Angebot ignorieren', creditDelta: 0, repDelta: 1, log: 'Du gehst kein Risiko ein.' },
     ],
   },
+  {
+    id: 'transport_raid',
+    title: 'Überfall während des Transports',
+    text: 'Dein Schiff wurde unterwegs von Räubern überfallen!',
+    choices: [
+      {
+        label: 'Kämpfen (ca. 50% Erfolg)',
+        risk: true,
+        winCredits: 0,
+        loseCredits: -500,
+        logWin: 'Du hast die Räuber abgewehrt. Die Ladung ist sicher.',
+        logLose: 'Die Räuber haben einen Teil deiner Ladung gestohlen.',
+      },
+      {
+        label: 'Fließen (ca. 70% Erfolg)',
+        risk: true,
+        winCredits: -200,
+        loseCredits: -500,
+        logWin: 'Du bist entkommen, aber Treibstoff wurde verbraucht.',
+        logLose: 'Die Flucht ist gescheitert. Deine Ladung wurde geplündert.',
+      },
+      {
+        label: 'Schutzgeld zahlen (-1.000 CR)',
+        creditDelta: -1000,
+        log: 'Die Räuber lassen dich ziehen. Die Ladung bleibt unangetastet.',
+      },
+    ],
+  },
 ];

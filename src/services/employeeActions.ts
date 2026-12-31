@@ -46,14 +46,14 @@ export const fireEmployeeAction = (
 
 /** Mitarbeitergehälter pro Turn abziehen (wird in wait() aufgerufen). */
 export const payEmployeeWagesAction = (state: GameState): Partial<GameState> => {
-  const totalWages = state.employees.reduce((sum, e) => sum + e.wagePerTurn, 0);
+  const totalWages = (state.employees || []).reduce((sum, e) => sum + e.wagePerTurn, 0);
   if (totalWages <= 0) return {};
 
   const nextCredits = Math.max(0, (state.credits || 0) - totalWages);
   const logs: string[] = [];
   if (totalWages > 0) {
     logs.push(
-      `[Monat ${state.turn}] Löhne an ${state.employees.length} Mitarbeiter: -${totalWages.toLocaleString('de-DE')} CR.`,
+      `[Monat ${state.turn}] Löhne an ${(state.employees || []).length} Mitarbeiter: -${totalWages.toLocaleString('de-DE')} CR.`,
     );
   }
 

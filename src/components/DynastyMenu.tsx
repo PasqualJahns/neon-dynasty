@@ -1,5 +1,6 @@
 import { sound } from '../utils/soundEngine';
 import { useGame } from '../context/GameContext';
+import { CLONE_COST, SABOTAGE_COST } from '../data/constants';
 
 export default function DynastyMenu({
   setActiveBuilding,
@@ -8,10 +9,10 @@ export default function DynastyMenu({
 }) {
   const { gameState, colony, dispatch, addLog } = useGame();
   const handleBuyClone = () => {
-    const cost = 20000;
+    const cost = CLONE_COST;
     if (gameState.credits < cost) {
       sound.playError();
-      return addLog('Ein Klon kostet 20.000 CR!');
+      return addLog(`Ein Klon kostet ${cost.toLocaleString('de-DE')} CR!`);
     }
     sound.playSuccess();
     dispatch((prev) => ({
@@ -24,10 +25,10 @@ export default function DynastyMenu({
   };
 
   const handleSabotageRival = (rivalId: string) => {
-    const cost = 5000;
+    const cost = SABOTAGE_COST;
     if (gameState.credits < cost) {
       sound.playError();
-      return addLog('Sabotage kostet 5.000 CR!');
+      return addLog(`Sabotage kostet ${cost.toLocaleString('de-DE')} CR!`);
     }
     sound.playAlarm();
     dispatch((prev) => ({

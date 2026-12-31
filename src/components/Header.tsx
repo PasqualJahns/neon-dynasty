@@ -1,5 +1,5 @@
 import React from 'react';
-import { Save, Music, VolumeX, Volume2, RotateCcw, Loader2, Moon, Sun, AlertTriangle, ShieldAlert, CloudRain, Wind } from 'lucide-react';
+import { Save, Music, VolumeX, Volume2, RotateCcw, Loader2, Moon, Sun, AlertTriangle, ShieldAlert, CloudRain, Wind, FastForward, Zap } from 'lucide-react';
 import { getWeatherName } from '../services/weatherActions';
 interface HeaderProps {
   gameState: { credits: number; cargo: Record<string, number>; cargoCap: number; age: number; clones: number; turn: number; timeOfDay: 'day' | 'night'; heat: number; factionReputation: Record<string, number>; weather: string; weatherTurns: number };
@@ -12,6 +12,7 @@ interface HeaderProps {
   saveGame: () => void;
   loadGame: () => void;
   wait: () => void;
+  waitMultipleTurns: (turns: number) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -25,6 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
   saveGame,
   loadGame,
   wait,
+  waitMultipleTurns,
 }) => {
   const heat = gameState.heat || 0;
   const policeRep = gameState.factionReputation?.police || 50;
@@ -116,6 +118,27 @@ export const Header: React.FC<HeaderProps> = ({
           className="px-3 py-2 rounded-lg border border-slate-700/50 bg-slate-950/60 hover:bg-slate-800 text-xs font-medium text-slate-300 hover:text-cyan-300 transition"
         >
           Warte
+        </button>
+        <button
+          onClick={() => waitMultipleTurns(1)}
+          title="1 Monat vorspulen"
+          className="px-3 py-2 rounded-lg border border-slate-700/50 bg-slate-950/60 hover:bg-slate-800 text-xs font-medium text-slate-300 hover:text-cyan-300 transition"
+        >
+          <FastForward className="w-3 h-3" /> 1M
+        </button>
+        <button
+          onClick={() => waitMultipleTurns(3)}
+          title="3 Monate vorspulen"
+          className="px-3 py-2 rounded-lg border border-slate-700/50 bg-slate-950/60 hover:bg-slate-800 text-xs font-medium text-slate-300 hover:text-cyan-300 transition"
+        >
+          <FastForward className="w-3 h-3" /> 3M
+        </button>
+        <button
+          onClick={() => waitMultipleTurns(12)}
+          title="12 Monate vorspulen"
+          className="px-3 py-2 rounded-lg border border-slate-700/50 bg-slate-950/60 hover:bg-slate-800 text-xs font-medium text-slate-300 hover:text-cyan-300 transition"
+        >
+          <Zap className="w-3 h-3" /> 12M
         </button>
         <button
           onClick={toggleMusic}

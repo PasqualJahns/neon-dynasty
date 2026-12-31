@@ -4,9 +4,9 @@ import { GroundVehicle } from '../../types/game';
 import { useGame } from '../../context/GameContext';
 
 const GROUND_TYPES: { id: GroundVehicle['type']; name: string; cost: number; cargoCap: number; desc: string }[] = [
-  { id: 'rover', name: 'Oberflächen-Rover', cost: 8000, cargoCap: 5, desc: 'Schnelles Erkundungsfahrzeug' },
-  { id: 'hauler', name: 'Land-Frachter', cost: 18000, cargoCap: 25, desc: 'Schwerer Oberflächen-Transporter' },
-  { id: 'harvester', name: 'Boden-Erntemaschine', cost: 32000, cargoCap: 10, desc: 'Automatisierte Ressourcen-Ernte' },
+  { id: 'rover', name: 'Sternen-Späher', cost: 8000, cargoCap: 5, desc: 'Schnelles Erkundungsraumschiff zwischen den Planeten' },
+  { id: 'hauler', name: 'Orbit-Frachter', cost: 18000, cargoCap: 25, desc: 'Schwerer Frachttransporter für Interkolonie-Routen' },
+  { id: 'harvester', name: 'Planet-Erntesonde', cost: 32000, cargoCap: 10, desc: 'Automatisierte Ressourcen-Ernte im Orbit' },
 ];
 
 export function GroundMenu() {
@@ -36,10 +36,10 @@ export function GroundMenu() {
     <div className="space-y-3">
       <div className="border border-slate-700/30 bg-slate-900/30 rounded-lg p-3">
         <h3 className="text-xs font-black text-cyan-400 mb-2 uppercase tracking-wider border-b border-slate-700/30 pb-0.5">
-          Spinner · Boden-Transporter
+          Sternen-Flotte · Interkolonie-Transport
         </h3>
         <p className="text-[10px] text-slate-400 mb-3">
-          Spinner-Flotte auf dieser Kolonie für Oberflächen-Logistik und Fracht-Transport.
+          Sternen-Flotte für Interkolonie-Transport und Fracht-Transport.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {GROUND_TYPES.map((t) => (
@@ -49,7 +49,7 @@ export function GroundMenu() {
               disabled={credits < t.cost || buying === t.id}
               className={buying === t.id ? 'flex flex-col items-center gap-1 px-2 py-2 rounded-lg border transition-all border-2 border-amber-500 bg-amber-900/20 cursor-pointer' : 'flex flex-col items-center gap-1 px-2 py-2 rounded-lg border transition-all border-slate-700/30 bg-slate-900/10 hover:border-cyan-500/50 cursor-pointer'}
             >
-              <div className="text-xl">🚛</div>
+              <div className="text-xl">🚀</div>
               <span className="text-[10px] font-bold uppercase text-slate-300">{t.name}</span>
               <span className="text-[10px] text-slate-500">{t.cost.toLocaleString('de-DE')} CR</span>
               <span className="text-[10px] text-cyan-300">Kapazität: {t.cargoCap}</span>

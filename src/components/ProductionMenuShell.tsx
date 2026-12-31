@@ -10,6 +10,7 @@ import { OverviewSubmenu } from './submenus/OverviewSubmenu';
 import { GroundMenu } from './submenus/GroundMenu';
 import { FleetMenu } from './submenus/FleetMenu';
 import { AtmosphericMenu } from './submenus/AtmosphericMenu';
+import TravelSubmenu from './submenus/TravelSubmenu';
 
 const fmtCredits = (value: number): string => `${value.toLocaleString('de-DE')} CR`;
 
@@ -18,9 +19,10 @@ const SUBMENUS: { id: ProductionSubmenu; label: string; symbol: string; desc: st
   { id: 'habitation', label: 'Wohnsitz', symbol: '🏠', desc: 'Crew-Quartiere, Klone, Wohnkapazität' },
   { id: 'depot', label: 'Lager', symbol: '📦', desc: 'Frachtraum, Depot, Ein- und Auslagern' },
   { id: 'office', label: 'Direktor', symbol: '🏢', desc: 'Konzern-Rang, Amt, Produktionsmanagement' },
-  { id: 'ground', label: 'Spinner', symbol: '🚛', desc: 'Transporter, Oberflächen-Logistik, Spinner-Flotte' },
-  { id: 'fleet', label: 'Frachter', symbol: '🚀', desc: 'Orbitalschiffe, Treibstoff, Interkolonie-Reisen' },
-  { id: 'atmospheric', label: 'Drohnen', symbol: '🛸', desc: 'Luftschiffe, Atmosphären-Ernte, Wolkenplattformen' },
+  { id: 'ground', label: 'Colony-Hopper', symbol: '🚛', desc: 'Transporter, Oberflächen-Logistik, Hopper-Flotte' },
+  { id: 'fleet', label: 'Sternen-Frachter', symbol: '🚀', desc: 'Orbitalschiffe, Treibstoff, Interkolonie-Reisen' },
+  { id: 'atmospheric', label: 'Weltraum-Drohnen', symbol: '🛸', desc: 'Luftschiffe, Atmosphären-Ernte, Wolkenplattformen' },
+  { id: 'travel', label: 'Reisen', symbol: '🚀', desc: 'Interkolonie-Reise zu verbundenen Kolonien' },
 ];
 
 export default function ProductionMenuShell({
@@ -30,7 +32,7 @@ export default function ProductionMenuShell({
   setActiveBuilding: (id: string | null) => void;
   setSelectedColonyId: (id: string | null) => void;
 }) {
-  const { gameState } = useGame();
+  const { gameState, travel, transportGoods } = useGame();
   const { credits, turn, year, officeIdx, locationId } = gameState;
   const currentColony = COLONIES.find((c: any) => c.id === locationId);
   const month = ((turn - 1) % 12) + 1;
@@ -125,6 +127,14 @@ export default function ProductionMenuShell({
           )}
           {activeSubmenu === 'atmospheric' && (
             <AtmosphericMenu />
+          )}
+          {activeSubmenu === 'travel' && (
+            <TravelSubmenu
+              gameState={gameState}
+              travel={travel}
+              transportGoods={transportGoods}
+              COLONIES={COLONIES}
+            />
           )}
         </div>
 

@@ -13,27 +13,27 @@ const ATMOSPHERIC_TYPES: {
 }[] = [
   {
     id: 'sky-harvester',
-    name: 'Sky-Harvester',
+    name: 'Weltraum-Erntesonde',
     cost: 45000,
     outputPerTurn: 5,
     resource: 'he3',
-    desc: 'Sammelt Helium-3 aus der oberen Atmosphäre',
+    desc: 'Sammelt Helium-3 im Weltraum',
   },
   {
     id: 'cloud-platform',
-    name: 'Wolkenplattform',
+    name: 'Orbit-Plattform',
     cost: 75000,
     outputPerTurn: 8,
     resource: 'ore',
-    desc: 'Schwebende Plattform für Erz-Ernte in Wolkenlagen',
+    desc: 'Orbitale Plattform für Erz-Ernte',
   },
   {
     id: 'gas-collector',
-    name: 'Gas-Sammler',
+    name: 'Gas-Raffinerie-Sonde',
     cost: 95000,
     outputPerTurn: 3,
     resource: 'synthBio',
-    desc: 'Extrahiert Synth-Bio-Vorstufen aus Gasriesen',
+    desc: 'Extrahiert Synth-Bio-Vorstufen aus Gasriesen im Weltraum',
   },
 ];
 
@@ -68,10 +68,10 @@ export function AtmosphericMenu() {
     <div className="space-y-3">
       <div className="border border-slate-700/30 bg-slate-900/30 rounded-lg p-3">
         <h3 className="text-xs font-black text-cyan-400 mb-2 uppercase tracking-wider border-b border-slate-700/30 pb-0.5">
-          Drohnen · Luftschiffe
+          Weltraum-Drohnen · Orbit-Stationen
         </h3>
         <p className="text-[10px] text-slate-400 mb-3">
-          Luftschiff-Flotte in der oberen Atmosphäre für exotische Rohstoffe.
+          Weltraum-Drohnen-Flotte im Orbit für exotische Rohstoffe.
         </p>
         <div className="mb-3 p-2 bg-[#2a1f10]/20 rounded border border-slate-700/30">
           <div className="flex justify-between text-[10px] text-slate-400 font-mono">
@@ -87,7 +87,7 @@ export function AtmosphericMenu() {
               disabled={credits < t.cost || buying === t.id}
               className={buying === t.id ? 'flex flex-col items-center gap-1 px-2 py-2 rounded-lg border transition-all border-2 border-amber-500 bg-amber-900/20 cursor-pointer' : 'flex flex-col items-center gap-1 px-2 py-2 rounded-lg border transition-all border-slate-700/30 bg-slate-900/10 hover:border-cyan-500/50 cursor-pointer'}
             >
-              <div className="text-xl">🎈</div>
+              <div className="text-xl">🛰️</div>
               <span className="text-[10px] font-bold uppercase text-slate-300">{t.name}</span>
               <span className="text-[10px] text-slate-500">{t.cost.toLocaleString('de-DE')} CR</span>
               <span className="text-[10px] text-cyan-300">Ertrag: +{t.outputPerTurn}/Zug</span>

@@ -1,6 +1,6 @@
 import { GameState, NoirEvent } from '../types/game';
 import { AI_RIVALS } from './rivals';
-import { START_YEAR } from './constants';
+import { START_YEAR, CREDIT_INTEREST_RATE } from './constants';
 
 export const INITIAL_STATE: GameState = {
   turn: 1,
@@ -23,7 +23,7 @@ export const INITIAL_STATE: GameState = {
   heat: 0,
   factionReputation: { police: 50, tyrell: 50, wallace: 50, underworld: 30, citizens: 50 },
   loanAmount: 0,
-  loanInterestRate: 0.05,
+  loanInterestRate: CREDIT_INTEREST_RATE,
   loanDueTurn: null,
   stocks: {},
   stockPrices: { tyrell: 100, wallace: 100, underworld: 50 },
@@ -50,7 +50,28 @@ export const INITIAL_STATE: GameState = {
   spinnerUpgrades: { fuelEfficiency: 0, cargoCapacity: 0, stealth: 0 },
   activeReplicantHunt: null,
   replicantBountiesCollected: 0,
+  currentRealm: 'earth',
+  offworldColonies: {},
+  corporationEvent: null,
+  emigrated: false,
+  victory: false,
+  victoryAtTurn: null,
+  missions: [],
   logs: ['Willkommen bei Neon Dynasty. Dein Spielstand wird automatisch gespeichert.'],
   activeEvent: null as NoirEvent | null,
   eventHistory: [] as string[],
+  advertisingActive: false,
+  advertisingUntilTurn: 0,
+  advertisingColonyId: null,
+  marriedTo: null,
+  weddingTurn: null,
+  courtCaseActive: false,
+  courtCaseUntilTurn: 0,
+  courtCaseSeverity: 'low',
+  courtCaseLawyer: 'none',
+  courtCaseVerdict: 'none',
+  courtCasePhase: 'idle',
+  courtCaseRound: 0,
+  courtCaseInfluence: 0,
+  courtCaseNegotiationLog: [],
 };

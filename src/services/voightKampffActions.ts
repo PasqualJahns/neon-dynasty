@@ -68,16 +68,18 @@ export function voightKampffTestAction(
 
 /** Gibt alle noch nicht getesteten Mitarbeiter zurück. */
 export function getUntestedEmployees(
-  employees: Employee[],
+  employees: Employee[] | undefined | null,
   replicantStatus: Record<string, 'human' | 'replicant' | 'unknown'>,
 ): Employee[] {
-  return employees.filter((e) => !replicantStatus?.[e.id]);
+  const list = employees || [];
+  return list.filter((e) => !replicantStatus?.[e.id]);
 }
 
 /** Gibt alle entdeckten Replicants zurück. */
 export function getDetectedReplicants(
-  employees: Employee[],
+  employees: Employee[] | undefined | null,
   replicantStatus: Record<string, 'human' | 'replicant' | 'unknown'>,
 ): Employee[] {
-  return employees.filter((e) => replicantStatus?.[e.id] === 'replicant');
+  const list = employees || [];
+  return list.filter((e) => replicantStatus?.[e.id] === 'replicant');
 }

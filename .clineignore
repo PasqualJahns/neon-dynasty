@@ -1,0 +1,56 @@
+# --- ALLGEMEIN & ABHÄNGIGKEITEN ---
+node_modules/
+.npm/
+.yarn/
+bun.lockb
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+vendor/
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# --- BUILDS, AUSGABEN & CACHES ---
+dist/
+build/
+build.js
+.next/
+.nuxt/
+out/
+.cache/
+.parcel-cache/
+.turbo/
+tsconfig.tsbuildinfo
+
+# --- LOGS UND TEMPORÄRE DATEIEN ---
+*.log
+logs/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# --- DOKUMENTATION & DESIGN-ASSETS ---
+# Große Mediendateien, die Cline nicht lesen kann
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.ico
+*.mp4
+*.pdf
+*.zip
+*.tar.gz
+
+# --- IDE & EDITOR-EINSTELLUNGEN ---
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

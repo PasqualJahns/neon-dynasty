@@ -4,7 +4,10 @@ import {
   PRODUCTION_GOODS,
   isMainProduct,
   isDesiredGood,
+  SEASONAL_CATEGORY_MODIFIERS,
+  getCurrentSeason,
 } from '../data/gameData';
+import { ADVERTISE_PRICE_BONUS } from './advertisingActions';
 
 export const getPrice = (
   state: GameState,
@@ -20,9 +23,18 @@ export const getPrice = (
   let specialtyFactor = 1;
   if (good.tier && isMainProduct(colony.id, good.id)) specialtyFactor *= 0.75;
   if (isDesiredGood(colony.id, good.id)) specialtyFactor *= 1.4;
+  const season = getCurrentSeason(turn);
+  const seasonalMod = SEASONAL_CATEGORY_MODIFIERS[season]?.[good.category] ?? 1;
   return Math.max(
     25,
-    Math.round(good.basePrice * mod * (1 + wave + rivalPressure + marketPressure) * officeBonus * specialtyFactor),
+    Math.round(
+      good.basePrice *
+        mod *
+        (1 + wave + rivalPressure + marketPressure) *
+        officeBonus *
+        specialtyFactor *
+        seasonalMod,
+    ),
   );
 };
 
@@ -66,7 +78,12 @@ export const sellAction = (
 ): Partial<GameState> | null => {
   if ((state.cargo[good.id] || 0) < amount) return null;
 
-  const bonus = state.officeIdx >= 2 ? 1.15 : 1;
+  const isAdvertised =
+    state.advertisingActive &&
+    state.advertisingUntilTurn > (state.turn || 0) &&
+    state.advertisingColonyId === state.locationId;
+  const advertiseBonus = isAdvertised ? 1 + ADVERTISE_PRICE_BONUS : 1;
+  const bonus = (state.officeIdx >= 2 ? 1.15 : 1) * advertiseBonus;
   const revenue = Math.round(getPrice(state, colony, good) * amount * bonus);
   const marketPressure = state.market[state.locationId]?.[good.id] || 0;
   const newPressure = Math.max(-0.5, marketPressure - amount * good.marketSensitivity);

@@ -127,6 +127,8 @@ export const useProduction = ({
 
   const handleNextTurn = () => {
     updateState((prev: GameState) => {
+      const nextTurn = prev.turn + QUARTER_MONTHS;
+      const crossedYear = Math.floor((prev.turn - 1) / 12) !== Math.floor((nextTurn - 1) / 12);
       const nextProduction = { ...(prev.production || {}) };
       const nextPrices = { ...(prev.productionPrices || {}) };
       let nextCredits = prev.credits;
@@ -134,37 +136,41 @@ export const useProduction = ({
       let totalCosts = 0;
       const summary: string[] = [];
       let producedAny = false;
-      PRODUCTION_GOODS.forEach((good: ProductionGood) => {
-        const cur =
-          nextProduction[good.id] || {
-            replicants: (PRODUCTION_DEFAULT_REPLICANTS as any)[good.id],
-            sectors: (PRODUCTION_DEFAULT_SECTORS as any)[good.id],
-          };
-        const maxCapacity = cur.sectors * (good.idealRatio ?? 10);
-        const effectiveWorkers = Math.min(cur.replicants, maxCapacity);
-        const unitsRaw = Math.floor(effectiveWorkers * good.baseRate);
 
-        const goodColonyBonus = currentColony
-          ? (currentColony.mainProduction || []).includes(good.icon)
-            ? 1.25
-            : 1.0
-          : 1.0;
-        const goodOfficeBonus = officeBonusMap[officeIdx] ?? 1.00;
+      if (!crossedYear) {
+        PRODUCTION_GOODS.forEach((good: ProductionGood) => {
+          const cur =
+            nextProduction[good.id] || {
+              replicants: (PRODUCTION_DEFAULT_REPLICANTS as any)[good.id],
+              sectors: (PRODUCTION_DEFAULT_SECTORS as any)[good.id],
+            };
+          const maxCapacity = cur.sectors * (good.idealRatio ?? 10);
+          const effectiveWorkers = Math.min(cur.replicants, maxCapacity);
+          const unitsRaw = Math.floor(effectiveWorkers * good.baseRate);
 
-        const units = Math.floor(unitsRaw * goodColonyBonus * goodOfficeBonus);
-        const cost = cur.replicants * REPLICANT_WAGE + cur.sectors * SECTOR_COST;
-        totalCosts += cost;
-        if (units > 0) {
-          producedAny = true;
-          const used = Object.values(nextCargo).reduce((a: number, b: number) => a + b, 0);
-          const space = Math.max(0, prev.cargoCap - used);
-          const add = Math.min(units, space);
-          nextCargo[good.id] = (nextCargo[good.id] || 0) + add;
-          summary.push(`+${add} ${good.name}`);
-        }
-        const delta = Math.floor(Math.random() * 5) - 2;
-        nextPrices[good.id] = Math.max(3, (nextPrices[good.id] || good.basePrice) + delta);
-      });
+          const goodColonyBonus = currentColony
+            ? (currentColony.mainProduction || []).includes(good.icon)
+              ? 1.25
+              : 1.0
+            : 1.0;
+          const goodOfficeBonus = officeBonusMap[officeIdx] ?? 1.00;
+
+          const units = Math.floor(unitsRaw * goodColonyBonus * goodOfficeBonus);
+          const cost = cur.replicants * REPLICANT_WAGE + cur.sectors * SECTOR_COST;
+          totalCosts += cost;
+          if (units > 0) {
+            producedAny = true;
+            const used = Object.values(nextCargo).reduce((a: number, b: number) => a + b, 0);
+            const space = Math.max(0, prev.cargoCap - used);
+            const add = Math.min(units, space);
+            nextCargo[good.id] = (nextCargo[good.id] || 0) + add;
+            summary.push(`+${add} ${good.name}`);
+          }
+          const delta = Math.floor(Math.random() * 5) - 2;
+          nextPrices[good.id] = Math.max(3, (nextPrices[good.id] || good.basePrice) + delta);
+        });
+      }
+
       if (nextCredits < totalCosts) {
         const err = `Betriebskosten von ${totalCosts.toLocaleString('de-DE')} CR nicht deckbar – Produktion ausgesetzt.`;
         sound.playError();
@@ -180,9 +186,8 @@ export const useProduction = ({
         cargo: nextCargo,
         production: nextProduction,
         productionPrices: nextPrices,
-        turn: prev.turn + QUARTER_MONTHS,
+        turn: nextTurn,
       };
-      const crossedYear = Math.floor((prev.turn - 1) / 12) !== Math.floor((next.turn - 1) / 12);
       let msg = `Quartal abgeschlossen: ${producedAny ? summary.join(', ') : 'Keine Produktion'} | Betriebskosten: –${totalCosts.toLocaleString('de-DE')} CR.`;
       if (crossedYear) {
         next = processYearEnd(next);

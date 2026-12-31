@@ -1,5 +1,5 @@
 import React from 'react';
-import { Factory, Rocket, Landmark, Package, Banknote, Award, Users, Trash2, ChartBarIncreasing, Eye, Target } from 'lucide-react';
+import { Factory, Rocket, Landmark, Package, Banknote, Award, Users, Trash2, ChartBarIncreasing, Eye, Target, Gavel } from 'lucide-react';
 import { sound } from '../utils/soundEngine';
 import { BLACK_MARKET_FRONT } from '../data/blackMarketGoods';
 import ColonyAmbientFX from './ColonyAmbientFX';
@@ -49,6 +49,10 @@ const BUILDINGS: BuildingButton[] = [
   { id: 'employee', name: 'Syndikat', position: 'unten links', x: 18, y: 72, icon: Users, desc: 'Mitarbeiter einstellen, Lohn- und Niederlassungs-Übersicht' },
   { id: 'voightkampff', name: 'Voight-Kampff', position: 'unten links', x: 38, y: 72, icon: Eye, desc: 'Mitarbeiter auf Replicant-Status testen' },
   { id: 'replicanthunt', name: 'Replicant-Jagd', position: 'unten links', x: 58, y: 72, icon: Target, desc: 'Kopfgeld-Missionen gegen abtrünnige Replicants' },
+  { id: 'advertising', name: 'Werbeagentur', position: 'unten rechts', x: 68, y: 80, icon: ChartBarIncreasing, desc: 'Werbekampagne schalten, Reputation und Preise verbessern' },
+  { id: 'wedding', name: 'Heiratsamt', position: 'unten rechts', x: 82, y: 80, icon: Award, desc: 'Rivalen-Familie heiraten, Bündnis schließen' },
+  { id: 'court', name: 'Gericht', position: 'unten rechts', x: 90, y: 86, icon: Gavel, desc: 'Anwalt engagieren, Geständnis ablegen, Urteil entgegennehmen' },
+  { id: 'offworld', name: 'Sprungtor', position: 'unten rechts', x: 78, y: 72, icon: Rocket, desc: 'Reise zu Offworld-Colonies (nur Nexus Prime)' },
 ];
 
 export const ColonyScene: React.FC<ColonySceneProps> = ({

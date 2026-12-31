@@ -20,7 +20,7 @@ export default function EmployeeMenu({
     hireEmployee,
     fireEmployee,
     credits,
-    employees,
+    employees = [],
     employeeSlots,
     employeeReplicantStatus,
   } = useGame();

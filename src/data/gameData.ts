@@ -10,4 +10,6 @@ export * from './tutorial';
 export * from './constants';
 export * from './initialState';
 export * from './yearEnd';
+export * from './offworldColonies';
+export * from './corporationEvents';
 

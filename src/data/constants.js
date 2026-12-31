@@ -1,0 +1,59 @@
+export const DEPOT_COST = 8000;
+export const DEPOT_UPGRADE_COST = 5000;
+export const DEPOT_BASE_CAPACITY = 25;
+export const DEPOT_CAPACITY_PER_LEVEL = 25;
+
+export const YEAR_END_MONTH = 12;
+export const START_YEAR = 2147;
+export const CREW_WAGE_YEARLY = 1000;
+export const FACTORY_MAINTENANCE_YEARLY = 2500;
+export const CEO_MAX_AGE = 75;
+
+export const PRODUCTION_DEFAULT_REPLICANTS = {
+  korn: 40,
+  garn: 20,
+  fleisch: 15,
+  chem: 0,
+  chips: 0,
+  kyber: 0,
+};
+
+export const PRODUCTION_DEFAULT_SECTORS = {
+  korn: 5,
+  garn: 3,
+  fleisch: 2,
+  chem: 1,
+  chips: 1,
+  kyber: 1,
+};
+
+export const MAX_REPLICANTS = 200;
+export const MAX_SECTORS = 99;
+export const REPLICANT_WAGE = 12;
+export const SECTOR_COST = 45;
+export const QUARTER_MONTHS = 3;
+
+export const STORAGE_KEY = 'neon_dynasty_save_v1';
+
+// Fugger 2: Erntezyklus / saisonale Preis-Modi (alle 48 Turns = 1 Jahr, 4 Saisons à 12 Turns)
+export const SEASONS = ['frühling', 'sommer', 'herbst', 'winter'];
+export const SEASON_TURNS = 12;
+export const SEASONAL_CATEGORY_MODIFIERS = {
+  frühling: {},
+  sommer: { 'Grundnahrung': 1.10, 'Rohstoff': 1.05 },
+  herbst: { 'Grundnahrung': 0.80, 'Genussmittel': 0.85 },
+  winter: { 'Grundnahrung': 1.25, 'Rohstoff': 1.10 },
+};
+export const getCurrentSeason = (turn) => {
+  const idx = Math.floor(((turn - 1) % 48) / SEASON_TURNS);
+  return SEASONS[idx] ?? 'frühling';
+};
+
+export const getDepotCapacity = (level) => {
+  if (level === 0) return 0;
+  return DEPOT_BASE_CAPACITY + (level - 1) * DEPOT_CAPACITY_PER_LEVEL;
+};
+
+export const getDepotUsed = (depot) => {
+  return Object.values(depot || {}).reduce((a, b) => a + b, 0);
+};

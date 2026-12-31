@@ -1,8 +1,8 @@
 import { sound } from '../../utils/soundEngine';
 import { useGame } from '../../context/GameContext';
+import { CLONE_COST } from '../../data/constants';
 
 const HAB_MODULE_COST = 15000;
-const CLONE_TANK_COST = 20000;
 
 export function HabitationMenu() {
   const { gameState, dispatch } = useGame();
@@ -57,7 +57,7 @@ export function HabitationMenu() {
   };
 
   const handleBuyClone = () => {
-    if (credits < CLONE_TANK_COST) {
+    if (credits < CLONE_COST) {
       sound.playError();
       return;
     }
@@ -67,7 +67,7 @@ export function HabitationMenu() {
     }
     sound.playSuccess();
     dispatch((prev) => ({
-      credits: prev.credits - CLONE_TANK_COST,
+      credits: prev.credits - CLONE_COST,
       clones: prev.clones + 1,
       habitations: prev.habitations.map((h) =>
         h.colonyId === locationId ? { ...h, cloneTanks: h.cloneTanks + 1 } : h
@@ -125,7 +125,7 @@ export function HabitationMenu() {
         </button>
         <button
           onClick={handleBuyClone}
-          disabled={credits < CLONE_TANK_COST || hab.cloneTanks >= hab.modules * 2}
+          disabled={credits < CLONE_COST || hab.cloneTanks >= hab.modules * 2}
           className="py-2 font-black text-[10px] uppercase tracking-widest rounded shadow transition-all bg-rose-600/20 border-rose-500 text-rose-200 hover:bg-rose-500/30 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           + Klon-Tank (20.000 CR)

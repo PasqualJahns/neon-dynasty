@@ -1,5 +1,6 @@
 import { useGame } from '../context/GameContext';
 import { TRADE_GOODS, TRADE_TIERS, getDepotCapacity, getDepotUsed, isMainProduct, isDesiredGood } from '../data/gameData';
+import { DEPOT_COST, DEPOT_UPGRADE_COST } from '../data/constants';
 
 export default function DepotMenu({
   setActiveBuilding,
@@ -106,9 +107,17 @@ export default function DepotMenu({
             Aktuelle Stufe: <span className="font-bold text-slate-200">{depotData.level || 0}</span> · Kapazität:{' '}
             <span className="font-mono font-bold text-slate-200">{getDepotCapacity(gameState.depotLevels[colony.id] || 0)}</span> Einheiten
           </p>
+          <p className="text-[10px] text-slate-500 font-mono mb-2">
+            Kosten:{' '}
+            <span className="font-bold text-slate-200">
+              {depotData.level === 0 ? DEPOT_COST : DEPOT_UPGRADE_COST}.toLocaleString('de-DE')
+            </span>{' '}
+            CR
+          </p>
           <button
             onClick={upgradeDepot}
-            className="w-full py-1.5 font-black text-[10px] uppercase tracking-widest rounded shadow transition-all bg-cyan-600/20 border-cyan-500 text-cyan-200 hover:bg-cyan-500/30 cursor-pointer"
+            disabled={gameState.credits < (depotData.level === 0 ? DEPOT_COST : DEPOT_UPGRADE_COST)}
+            className={`w-full py-1.5 font-black text-[10px] uppercase tracking-widest rounded shadow transition-all bg-cyan-600/20 border-cyan-500 text-cyan-200 hover:bg-cyan-500/30 ${gameState.credits < (depotData.level === 0 ? DEPOT_COST : DEPOT_UPGRADE_COST) ? 'disabled:opacity-50 disabled:cursor-not-allowed' : 'cursor-pointer'}`}
           >
             Depot erweitern
           </button>

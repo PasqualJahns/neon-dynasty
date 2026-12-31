@@ -18,9 +18,16 @@ import DynastyMenu from './components/DynastyMenu';
 import EmployeeMenu from './components/EmployeeMenu';
 import VoightKampffMenu from './components/VoightKampffMenu';
 import ReplicantHuntMenu from './components/ReplicantHuntMenu';
+import { OffworldMenu } from './components/OffworldMenu';
+import { CorporationEventMenu } from './components/CorporationEventMenu';
+import AdvertisingMenu from './components/AdvertisingMenu';
+import WeddingMenu from './components/WeddingMenu';
+import CourtMenu from './components/CourtMenu';
 import { EventPanel } from './components/EventPanel';
 import { MainMenu } from './components/MainMenu';
 import StockMarket from './components/StockMarket';
+import MissionMenu from './components/MissionMenu';
+import VictoryScreen from './components/VictoryScreen';
 import { Good } from './types/game';
 
 export default function App() {
@@ -32,7 +39,9 @@ export default function App() {
     saveGame,
     loadGame,
     wait,
+    waitMultipleTurns,
     activeEvent,
+    corporationEvent,
     respondToEvent,
     dispatch,
   } = useGame();
@@ -45,6 +54,8 @@ export default function App() {
   const [isMuted, setIsMuted] = useState(false);
   const [isMusicOn, setIsMusicOn] = useState(false);
   const [showMainMenu, setShowMainMenu] = useState(true);
+  const [showOffworldMenu, setShowOffworldMenu] = useState(false);
+  const [showCorporationEventMenu, setShowCorporationEventMenu] = useState(false);
 
   const handleSelectColony = (id: string) => {
     setSelectedColonyId(id);
@@ -75,6 +86,13 @@ export default function App() {
     setLastSaved('Gespeichert');
     setTimeout(() => setLastSaved('Aktiv'), 2000);
   }, [gameState]);
+
+  useEffect(() => {
+    if (corporationEvent && !showCorporationEventMenu) {
+      setShowCorporationEventMenu(true);
+    }
+  }, [corporationEvent, showCorporationEventMenu]);
+
 
   const isInColony = selectedColonyId !== null;
   const currentColony = colony;
@@ -114,6 +132,7 @@ export default function App() {
             saveGame={saveGame}
             loadGame={loadGame}
             wait={wait}
+            waitMultipleTurns={waitMultipleTurns}
           />
           {activeEvent && (
             <EventPanel
@@ -183,6 +202,21 @@ export default function App() {
                   {activeBuilding === 'replicanthunt' && (
                     <ReplicantHuntMenu />
                   )}
+                  {activeBuilding === 'advertising' && (
+                    <AdvertisingMenu setActiveBuilding={setActiveBuilding} />
+                  )}
+                  {activeBuilding === 'wedding' && (
+                    <WeddingMenu setActiveBuilding={setActiveBuilding} />
+                  )}
+                  {activeBuilding === 'court' && (
+                    <CourtMenu setActiveBuilding={setActiveBuilding} />
+                  )}
+                  {activeBuilding === 'missions' && (
+                    <MissionMenu setActiveBuilding={setActiveBuilding} />
+                  )}
+                  {activeBuilding === 'offworld' && (
+                    <OffworldMenu onClose={() => setActiveBuilding(null)} />
+                  )}
                   {activeBuilding === 'sektoren' && (
                     <SektorenMenu
                       setActiveBuilding={setActiveBuilding}
@@ -206,7 +240,29 @@ export default function App() {
               />
             </div>
           </main>
+
+          {showCorporationEventMenu && corporationEvent && (
+            <CorporationEventMenu
+              onClose={() => {
+                setShowCorporationEventMenu(false);
+                dispatch((prev) => ({ ...prev, corporationEvent: null }));
+              }}
+            />
+          )}
+
+          {showOffworldMenu && (
+            <OffworldMenu onClose={() => setShowOffworldMenu(false)} />
+          )}
         </div>
+      )}
+
+      {gameState.victory && (
+        <VictoryScreen
+          onRestart={() => {
+            resetGame();
+            setShowMainMenu(true);
+          }}
+        />
       )}
     </>
   );

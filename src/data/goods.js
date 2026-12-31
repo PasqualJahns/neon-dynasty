@@ -174,6 +174,15 @@ export const TRADE_GOODS = [
   { id: 'pfeffer', name: 'Pfeffer', tier: 'III', category: 'Gewürz', basePrice: 100, marketSensitivity: 0.03 },
   { id: 'waffen', name: 'Waffen', tier: 'III', category: 'Rüstungsgut', basePrice: 150, marketSensitivity: 0.02 },
 ];
+export const PRODUCTION_GOODS = [
+  { id: 'korn', name: 'Synth-Korn', icon: '\ud83e\udce6', basePrice: 6, baseRate: 0.8, idealRatio: 8 },
+  { id: 'garn', name: 'Polymer-Garn', icon: '\ud83e\udc9a', basePrice: 7, baseRate: 0.7, idealRatio: 7 },
+  { id: 'fleisch', name: 'Synth-Fleisch', icon: '\ud83e\udd69', basePrice: 12, baseRate: 0.5, idealRatio: 5 },
+  { id: 'chem', name: 'Chem-Kanister', icon: '\ud83e\udc9a', basePrice: 13, baseRate: 0.45, idealRatio: 4 },
+  { id: 'chips', name: 'Mikrochips', icon: '\ud83d\udcbb', basePrice: 19, baseRate: 0.35, idealRatio: 3 },
+  { id: 'kyber', name: 'Kybernetik', icon: '\ud83e\uddbd', basePrice: 23, baseRate: 0.25, idealRatio: 2 },
+];
+
 export const COLONY_REGIONS = {
   earth: 'furstenbrueck',
   mars: 'berge',

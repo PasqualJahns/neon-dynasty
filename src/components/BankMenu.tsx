@@ -1,5 +1,6 @@
 import { sound } from '../utils/soundEngine';
 import { useGame } from '../context/GameContext';
+import { CREDIT_LOAN_AMOUNT } from '../data/constants';
 
 export default function BankMenu({
   setActiveBuilding,
@@ -9,7 +10,7 @@ export default function BankMenu({
   const { gameState, colony, takeLoan, repayLoan } = useGame();
   const handleTakeLoan = () => {
     sound.playTrade('buy');
-    takeLoan(15000);
+    takeLoan(CREDIT_LOAN_AMOUNT);
   };
 
   const handleRepayDebt = () => {
@@ -50,7 +51,7 @@ export default function BankMenu({
             Ausstehender Kredit
           </h3>
           <p className="text-sm text-slate-400">
-            <span className="font-mono font-bold text-slate-200">{gameState.loanAmount.toLocaleString('de-DE')}</span> CR
+            <span className="font-mono font-bold text-slate-200">{(gameState.loanAmount ?? 0).toLocaleString('de-DE')}</span> CR
             <span className="text-xs text-slate-500 ml-1">({gameState.loanInterestRate * 100}% Zinsen pro Turn)</span>
           </p>
           {gameState.loanDueTurn && gameState.loanAmount > 0 && (
@@ -65,7 +66,7 @@ export default function BankMenu({
             onClick={handleTakeLoan}
             className="w-full py-2 font-black text-xs uppercase tracking-widest rounded shadow-lg transition-all bg-cyan-600/20 border-cyan-500 text-cyan-200 hover:bg-cyan-500/30 hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] cursor-pointer"
           >
-            +15.000 CR Kredit aufnehmen
+            +{CREDIT_LOAN_AMOUNT.toLocaleString('de-DE')} CR Kredit aufnehmen
           </button>
           <button
             onClick={handleRepayDebt}

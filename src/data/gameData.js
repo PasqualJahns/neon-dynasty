@@ -47,3 +47,10 @@ export {
   getDepotUsed,
   processYearEnd,
 } from './state.js';
+
+export {
+  SEASONS,
+  SEASON_TURNS,
+  SEASONAL_CATEGORY_MODIFIERS,
+  getCurrentSeason,
+} from './constants.js';
