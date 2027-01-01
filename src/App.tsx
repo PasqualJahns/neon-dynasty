@@ -23,12 +23,14 @@ import { CorporationEventMenu } from './components/CorporationEventMenu';
 import AdvertisingMenu from './components/AdvertisingMenu';
 import WeddingMenu from './components/WeddingMenu';
 import CourtMenu from './components/CourtMenu';
+import GerichtsTestScene from './components/GerichtsTestScene';
 import { EventPanel } from './components/EventPanel';
 import { MainMenu } from './components/MainMenu';
 import StockMarket from './components/StockMarket';
 import MissionMenu from './components/MissionMenu';
 import VictoryScreen from './components/VictoryScreen';
 import { Good } from './types/game';
+import { ToastContainer } from './components/Toast';
 
 export default function App() {
   const {
@@ -56,6 +58,7 @@ export default function App() {
   const [showMainMenu, setShowMainMenu] = useState(true);
   const [showOffworldMenu, setShowOffworldMenu] = useState(false);
   const [showCorporationEventMenu, setShowCorporationEventMenu] = useState(false);
+  const [showGerichtsTest, setShowGerichtsTest] = useState(false);
 
   const handleSelectColony = (id: string) => {
     setSelectedColonyId(id);
@@ -116,11 +119,13 @@ export default function App() {
         />
       ) : (
         <div
-          className="min-h-screen bg-slate-950 text-slate-100 p-4 font-sans bg-cover bg-center bg-fixed"
+          className="min-h-screen bg-slate-950 text-slate-100 p-4 font-sans bg-cover bg-center bg-fixed relative"
           style={{
             backgroundImage: `linear-gradient(to bottom, rgba(2, 6, 23, 0.86), rgba(2, 6, 23, 0.94)), url('/starmap.jpg')`,
           }}
         >
+          <div className="crt-overlay" />
+          <div className="vignette" />
           <Header
             gameState={gameState}
             lastSaved={lastSaved}
@@ -133,6 +138,7 @@ export default function App() {
             loadGame={loadGame}
             wait={wait}
             waitMultipleTurns={waitMultipleTurns}
+            onOpenGerichtsTest={() => setShowGerichtsTest(true)}
           />
           {activeEvent && (
             <EventPanel
@@ -264,6 +270,11 @@ export default function App() {
           }}
         />
       )}
+
+      {showGerichtsTest && (
+        <GerichtsTestScene onClose={() => setShowGerichtsTest(false)} />
+      )}
+      <ToastContainer />
     </>
   );
 }

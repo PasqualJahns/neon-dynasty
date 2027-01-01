@@ -10,6 +10,7 @@ import {
   REPLICANT_WAGE,
   SECTOR_COST,
 } from './constants';
+import { startCourtCase } from '../services/courtActions';
 
 const officeBonusMap: Record<number, number> = { 0: 1.00, 1: 1.05, 2: 1.10, 3: 1.15, 4: 1.20 };
 
@@ -159,22 +160,18 @@ export const processYearEnd = (prev: GameState): GameState => {
   }
   events.push(electionText);
 
-  let courtText = '';
-  let courtDelta = 0;
-  let courtRep = 0;
-  if (suspicion > 60) {
-    courtDelta = -3000;
-    courtRep = -5;
-    courtText = 'Gerichtsprozess: Bio-Polizei-Anklage. â€“3.000 CR Strafe, â€“5 Reputation.';
-  } else if (suspicion > 30) {
-    courtDelta = -1000;
-    courtRep = -2;
-    courtText = 'Gerichtsprozess: Vergleich vor dem Konzernhof. â€“1.000 CR, â€“2 Reputation.';
-  } else {
-    courtText = 'Gerichtsprozess: Keine Anklage. Du kommst frei heraus.';
+  // Gerichtsprozess: Bei hohem Verdacht erhebt die Bio-Polizei Anklage (interaktiv, GDD 3.27)
+  let courtText = 'Gerichtsprozess: Keine Anklage. Du kommst frei heraus.';
+  let courtUpdate: Partial<GameState> | null = null;
+  if (prev.courtCaseActive) {
+    courtText = 'Gerichtsprozess: Laufendes Verfahren wird fortgesetzt.';
+  } else if (suspicion > 60) {
+    courtUpdate = startCourtCase({ ...prev, credits, reputation, suspicion } as GameState, 'high');
+    courtText = 'Gerichtsprozess: Die Bio-Polizei erhebt Anklage - schwere Vorladung erhalten!';
+  } else if (suspicion > 40) {
+    courtUpdate = startCourtCase({ ...prev, credits, reputation, suspicion } as GameState, 'medium');
+    courtText = 'Gerichtsprozess: Die Bio-Polizei erhebt Anklage - mittlere Vorladung erhalten!';
   }
-  credits += courtDelta;
-  reputation = Math.max(0, Math.min(100, reputation + courtRep));
   suspicion = Math.max(0, Math.min(100, suspicion - 10));
   events.push(courtText);
 
@@ -190,6 +187,7 @@ export const processYearEnd = (prev: GameState): GameState => {
 
   return {
     ...prev,
+    ...(courtUpdate || {}),
     year: prev.year + 1,
     age,
     credits: Math.max(0, credits),
@@ -201,6 +199,6 @@ export const processYearEnd = (prev: GameState): GameState => {
     suspicion,
     reputation,
     yearEndReports: [...(prev.yearEndReports || []), report],
-    logs: [`[Jahresabschluss ${prev.year}] ${events.join(' | ')}`, ...prev.logs.slice(0, 14)],
+    logs: [...(courtUpdate?.logs || []), `[Jahresabschluss ${prev.year}] ${events.join(' | ')}`, ...prev.logs.slice(0, 14)],
   };
 };

@@ -106,33 +106,36 @@ export const ColonyScene: React.FC<ColonySceneProps> = ({
       <div className="absolute inset-0 pointer-events-none">
         {selectedColonyId && !activeBuilding && currentColony && (
           <div className="pointer-events-auto">
-            {BUILDINGS.map((b) => (
-              <button
-                key={b.id}
-                onClick={() => {
-                  sound.playClick();
-                  handleOpenBuilding(b.id);
-                }}
-                className="absolute z-20 cursor-pointer select-none group"
-                style={{
-                  left: `${b.x}%`,
-                  top: `${b.y}%`,
-                  transform: `translate(${mousePos.x * -4}px, ${mousePos.y * -4}px) translate(-50%, -50%)`,
-                }}
-                title={`${b.name} öffnen`}
-              >
-                <div
-                  className="w-10 h-10 rounded-full bg-slate-900/60 backdrop-blur-md border border-cyan-500/40 flex items-center justify-center group-hover:border-amber-400 group-hover:ring-2 group-hover:ring-amber-400/60 group-hover:shadow-[0_0_20px_rgba(184,134,11,0.4)] transition-all duration-200"
+            {BUILDINGS.map((b) => {
+              const accent = b.id === 'bank' || b.id === 'stockmarket' ? 'text-amber-400 border-amber-500/40 group-hover:border-amber-400 group-hover:ring-amber-400/60 group-hover:shadow-[0_0_20px_rgba(184,134,11,0.4)]' : 'text-cyan-400 border-cyan-500/40 group-hover:border-amber-400 group-hover:ring-2 group-hover:ring-amber-400/60 group-hover:shadow-[0_0_20px_rgba(184,134,11,0.4)]';
+              return (
+                <button
+                  key={b.id}
+                  onClick={() => {
+                    sound.playClick();
+                    handleOpenBuilding(b.id);
+                  }}
+                  className="absolute z-20 cursor-pointer select-none group card-transition"
+                  style={{
+                    left: `${b.x}%`,
+                    top: `${b.y}%`,
+                    transform: `translate(${mousePos.x * -4}px, ${mousePos.y * -4}px) translate(-50%, -50%)`,
+                  }}
+                  title={`${b.name} öffnen`}
                 >
-                  {b.icon && <b.icon className="w-5 h-5 text-cyan-400 group-hover:text-cyan-300 transition-colors" />}
-                </div>
-                <span
-                  className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded bg-slate-900/95 px-2 py-1 whitespace-nowrap border border-slate-700/50 shadow-lg"
-                >
-                  {b.name}
-                </span>
-              </button>
-            ))}
+                  <div
+                    className={`w-12 h-12 rounded-full bg-slate-900/70 backdrop-blur-md border flex items-center justify-center group-hover:border-amber-400 group-hover:ring-2 group-hover:ring-amber-400/60 group-hover:glow-amber transition-all duration-300 ${accent}`}
+                  >
+                    {b.icon && <b.icon className="w-6 h-6 text-cyan-400 group-hover:text-amber-300 transition-colors" />}
+                  </div>
+                  <span
+                    className="absolute -bottom-7 left-1/2 -translate-x-1/2 text-[10px] text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded bg-slate-950/95 px-2.5 py-1 whitespace-nowrap border border-slate-700/50 shadow-lg glow-cyan"
+                  >
+                    {b.name}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

@@ -13,6 +13,7 @@ interface HeaderProps {
   loadGame: () => void;
   wait: () => void;
   waitMultipleTurns: (turns: number) => void;
+  onOpenGerichtsTest?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -27,6 +28,7 @@ export const Header: React.FC<HeaderProps> = ({
   loadGame,
   wait,
   waitMultipleTurns,
+  onOpenGerichtsTest,
 }) => {
   const heat = gameState.heat || 0;
   const policeRep = gameState.factionReputation?.police || 50;
@@ -42,27 +44,27 @@ export const Header: React.FC<HeaderProps> = ({
           <Save className="w-3 h-3" /> Auto-Save ({lastSaved})
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800">
-          <span className="text-slate-400 text-xs block">CR</span>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-cyan-500/30 card-transition glow-cyan">
+          <span className="text-cyan-400 text-xs block">CREDITS</span>
           <span className="font-mono font-bold text-amber-400">
             {gameState.credits.toLocaleString()} CR
           </span>
         </div>
-        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800">
-          <span className="text-slate-400 text-xs block">Frachtraum</span>
+        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-cyan-500/30 card-transition">
+          <span className="text-slate-400 text-xs block">FRACHTRAUM</span>
           <span className="font-mono font-bold text-cyan-300">
             {Object.values(gameState.cargo || {}).reduce((a: number, b: number) => a + b, 0)} / {gameState.cargoCap}
           </span>
         </div>
-        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800">
-          <span className="text-slate-400 text-xs block">Alter / Klone</span>
+        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-cyan-500/30 card-transition">
+          <span className="text-slate-400 text-xs block">ALTER / KLONE</span>
           <span className="font-mono font-bold text-cyan-300">
             {Math.floor(gameState.age)} J. ({gameState.clones})
           </span>
         </div>
-        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800">
-          <span className="text-slate-400 text-xs block">Monat</span>
+        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-cyan-500/30 card-transition">
+          <span className="text-slate-400 text-xs block">MONAT</span>
           <span className="font-mono font-bold text-slate-200">{gameState.turn}</span>
         </div>
         <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-1">
@@ -184,6 +186,15 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <RotateCcw className="w-4 h-4" />
         </button>
+        {onOpenGerichtsTest && (
+          <button
+            onClick={onOpenGerichtsTest}
+            title="Gerichts-Test-Szene öffnen (Overlay)"
+            className="p-2.5 bg-slate-950/90 hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/50 rounded-lg text-slate-400 hover:text-cyan-300 transition"
+          >
+            <Zap className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </header>
   );

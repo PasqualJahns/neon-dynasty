@@ -14,7 +14,6 @@ export default function CourtMenu({
     hireLawyer,
     pleadGuilty,
     deliverVerdict,
-    startCourtCase,
     beginCourtNegotiation,
     negotiateCourtCase,
     concludeCourtNegotiation,
@@ -110,12 +109,10 @@ export default function CourtMenu({
             <p className="text-sm text-slate-400 mb-1">
               Es liegt derzeit keine gerichtliche Vorladung vor.
             </p>
-            <button
-              onClick={() => startCourtCase('medium')}
-              className="w-full py-2 font-black text-xs uppercase tracking-widest rounded shadow-lg transition-all bg-cyan-600/20 border-cyan-500 text-cyan-200 hover:bg-cyan-500/30 hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] cursor-pointer"
-            >
-              TEST: Prozess starten (mittel)
-            </button>
+            <p className="text-[10px] text-slate-500 font-mono">
+              Die Bio-Polizei erhebt Anklage, wenn dein Verdacht (suspicion) hoch
+              genug ist – Verhandlungen laufen dann automatisch über dieses Terminal.
+            </p>
             <p className="mt-2 text-[10px] text-slate-500 font-mono tracking-wider text-center">
               Neon Dynasty » {colony.name} » Gericht
             </p>

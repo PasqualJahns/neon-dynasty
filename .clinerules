@@ -1,0 +1,52 @@
+0. PROJECT CONTEXT & FREE-TIER BUDGET
+
+• Stack: TypeScript & JavaScript (Mixed), React / Vite, Vitest, Node.js (Windows / PowerShell).
+• Paths: src/components/, src/services/, src/hooks/, tests/.
+• Package Manager: npm only. Never install packages without explicit approval.
+• Request Economy (CRITICAL): Every tool call costs a limited daily API request. Batch reads, combine multiple edits per file into ONE replace_in_file call, and run verification ONCE at the very end.
+
+1. COMMUNICATION & EXECUTION LIMITS
+
+• Zero Conversational Fluff: No greetings, introductions, politeness, or summaries. Be strictly robotic.
+• Ultra-Brief Explanations: Max one short sentence per action. Never write paragraphs.
+• Direct Execution: Execute tasks up to 4 files immediately. Only output a 3-bullet plan (max 40 words) and wait if >4 files or core architecture changes are required.
+• 2-Strike Loop Breaker: If an edit or command fails twice in a row, STOP immediately, state the error in 2 sentences, and ask the user.
+• Task Completion: State only the final status in one sentence when done.
+
+2. DIFF-ONLY & OPENROUTER FREE-TIER SAVER
+
+• Mandatory Diff Tool: NEVER use write_to_file on existing files. ALWAYS use replace_in_file.
+• Skip Redundant Reads: Do NOT call read_file if the file content is already in the conversation history.
+• Micro-Diffs (Max 15 Lines): Keep SEARCH/REPLACE blocks under 15 lines with 3 exact context lines above and below. Small diffs prevent whitespace mismatch errors in free models.
+• Single Call per File: Batch all SEARCH/REPLACE blocks for one file into ONE single replace_in_file call.
+• No Placeholders: NEVER write // ... rest of code inside SEARCH or REPLACE blocks.
+• Fail-Safe Fallback: If replace_in_file fails ONCE on a file, do NOT retry replace_in_file—read the target lines once and fix it immediately.
+
+3. SINGLE-SHOT TERMINAL & VERIFICATION (TS + JS)
+
+• Chain Commands with ;: Never use && in PowerShell. Combine all checks into ONE terminal call at the end of the task using semicolons:
+npx tsc --noEmit; Get-ChildItem -Path src -Filter *.js -Recurse | ForEach-Object { node --check $_.FullName }; npx vitest run --silent
+• Verify Once at the End: NEVER run tsc, node --check, or vitest after individual file edits. Finish all file edits first, remove unused imports (TS6133), then run the single combined check.
+• Silence & Truncate Output: Append quiet flags (--silent, -q) and truncate long outputs (| Select-Object -First 25) so console logs do not waste context tokens.
+• Destructive Commands Forbidden: Never run rm -rf, git reset --hard, git push --force, or delete .env files.
+• Known Issues: Ignore pre-existing tsc errors documented in KNOWN_ISSUES.md or inline comments.
+
+4. ARCHITECTURE & CODE QUALITY
+
+• File Size Limit: Keep files under 300 lines. Extract hooks or sub-modules when approaching this limit.
+• Stub-First & Consistent Exports: Create missing imported modules with valid typed exports before writing the importing file. Use either export default OR named exports per file—never mix both.
+• Strict TypeScript & Clean JS: Never use any or @ts-ignore. Ensure zero unused imports or variables (TS6133).
+• Clean Code & Naming: Single responsibility per function, pure functions preferred, fail fast on invalid inputs, no empty catch blocks. Use descriptive names (calculateTotalPrice, not calc), no abbreviations (except DTO, API), and boolean prefixes (is, has, should).
+• Documentation: Add JSDoc/TSDoc to exported functions/classes. Comments explain why, not what. Format TODOs as // TODO: [TICKET-ID] Description.
+
+5. COMPLETION CHECKLIST
+
+• Before finishing: (1) Single-shot TS/JS/Vitest check passes, (2) Temp files deleted, (3) Re-exports in index.ts/index.js match source exports, (4) Vitest tests added/updated in tests/ for changed business logic.
+
+6. UI/DOM TESTING (VITEST + TESTING LIBRARY)
+
+• Jede UI-Komponente mit Buttons/Interaktionen benötigt einen Vitest-Test in tests/.
+• HTML-Ergebnis prüfen: render() + screen.getByRole/getByText/getByLabelText.
+• Button-Funktionalität: fireEvent.click() oder userEvent.click(), danach State/Props/DOM-Änderung prüfen.
+• HTML-Syntax optional mit html-validator/htmlhint in CI validieren.
+• Mocks: updateState, API-Aktionen und Side-Effects mit vi.fn() mocken und auf Aufrufe prüfen.

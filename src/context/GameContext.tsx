@@ -1,8 +1,9 @@
-import { createContext, useContext, useReducer, useCallback, useEffect } from 'react';
+import { createContext, useContext, useReducer, useCallback, useEffect, useRef } from 'react';
 import type { GameState, Colony, Good, Updater, NoirEvent, Rival } from '../types/game';
 import type { EmployeeRole, Employee } from '../types/state';
 import { INITIAL_STATE, STORAGE_KEY } from '../data/gameData';
 import { CREDIT_INTEREST_RATE, CREDIT_LOAN_DUE_TURNS } from '../data/constants';
+import { useToast } from '../hooks/useToast';
 
 import {
   travelAction,
@@ -162,6 +163,8 @@ interface GameContextType {
   activeEvent: NoirEvent | null;
   eventHistory: string[];
   respondToEvent: (choiceIndex: number) => void;
+  /** Toast-API für UI-Feedback */
+  showToast: (message: string, type: 'success' | 'error' | 'warning' | 'info', duration?: number) => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -281,6 +284,39 @@ export function advanceTurn(state: GameState): GameState {
   if (missionsTick.missions) nextState.missions = missionsTick.missions;
   if (missionsTick.logs) nextState.logs = [...(missionsTick.logs || []), ...(nextState.logs || [])].slice(0, 15);
 
+  // Gerichtsprozess: Bio-Polizei-Anklage bei hohem Verdacht (GDD 3.27)
+  const suspicion = state.suspicion || 0;
+  const isCourtCaseActive = nextState.courtCaseActive ?? state.courtCaseActive ?? false;
+  if (!isCourtCaseActive && suspicion >= 30) {
+    const triggerChance = (suspicion - 20) / 100;
+    if (Math.random() < triggerChance) {
+      const severity = suspicion >= 70 ? 'high' : suspicion >= 50 ? 'medium' : 'low';
+      const courtStart = startCourtCase({ ...state, ...nextState } as GameState, severity);
+      if (courtStart) {
+        for (const [key, val] of Object.entries(courtStart)) {
+          if (key !== 'logs') (nextState as Record<string, unknown>)[key] = val;
+        }
+        nextState.logs = [...(courtStart.logs || []), ...(nextState.logs || [])].slice(0, 15);
+      }
+    }
+  }
+
+  // Versäumter Gerichtstermin: Urteil ohne Verteidigung (roll hoch = Verurteilung)
+  if (
+    (nextState.courtCaseActive ?? state.courtCaseActive) &&
+    (nextState.courtCasePhase ?? state.courtCasePhase) === 'idle' &&
+    (nextState.courtCaseVerdict ?? state.courtCaseVerdict) === 'none' &&
+    nextTurn >= (nextState.courtCaseUntilTurn ?? state.courtCaseUntilTurn ?? 0)
+  ) {
+    const missedVerdict = deliverVerdict({ ...state, ...nextState } as GameState, 0.9);
+    if (missedVerdict) {
+      for (const [key, val] of Object.entries(missedVerdict)) {
+        if (key !== 'logs') (nextState as Record<string, unknown>)[key] = val;
+      }
+      nextState.logs = [...(missedVerdict.logs || []), ...(nextState.logs || [])].slice(0, 15);
+    }
+  }
+
   const result = { ...state, ...nextState } as GameState;
   const crossedYear =
     Math.floor(((state.turn || 1) - 1) / 12) !== Math.floor(((result.turn || 1) - 1) / 12);
@@ -292,6 +328,22 @@ export function advanceTurn(state: GameState): GameState {
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const [gameState, dispatch] = useReducer(gameReducer, INITIAL_STATE);
+  const { showToast } = useToast();
+  const lastToastLogRef = useRef<string | null>(null);
+
+  // UI-Feedback: Neue Log-Einträge (außer reinen Zeit-Ticks) als Toast anzeigen
+  useEffect(() => {
+    const newestLog = gameState.logs?.[0] ?? null;
+    if (!newestLog || newestLog === lastToastLogRef.current) return;
+    lastToastLogRef.current = newestLog;
+    const isTimeTick =
+      newestLog.startsWith('[Turn ') && newestLog.includes('Zeit vergangen');
+    const isSkippedTime =
+      newestLog.startsWith('Zeit gesprungen') || newestLog.startsWith('Warte:');
+    if (!isTimeTick && !isSkippedTime) {
+      showToast(newestLog, 'success');
+    }
+  }, [gameState.logs, showToast]);
 
   // Auto-save to localStorage
   useEffect(() => {
@@ -876,6 +928,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     buyBlackMarket,
     sellBlackMarket,
     addLog,
+    showToast,
     resetGame,
     saveGame,
     loadGame,

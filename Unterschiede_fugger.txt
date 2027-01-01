@@ -1,0 +1,93 @@
+Im Vergleich zu den Kernmechaniken und Details von Die Fugger II fehlen in Neon Dynasty (auch unter Berücksichtigung der bereits geplanten Roadmap-Phasen 11a–11f) noch folgende zentrale Spielelemente:
+
+1. Wirtschaft & Handel (Fugger-Kern)
+
+• Bürgerrecht / Niederlassungs-Lizenzen: In Fugger 2 muss vor dem Bau von Betrieben oder Wohnsitzen in einer fremden Stadt erst das teure Bürgerrecht erworben werden; im GDD fehlt eine entsprechende „Kolonie-Lizenz“ als Einstiegshürde.
+• Exakte Arbeiter-zu-Produktionsmittel-Ratios: Fugger 2 belohnt exakte Verhältnisse (z. B. 5 Arbeiter pro Feld) mit maximaler Effizienz; im GDD steuern Replikanten und Sektoren die Produktion zwar, aber es gibt keine dokumentierte Ideal-Ratio-Mechanik mit Effizienz-Malus bei Über- oder Unterbesetzung.
+• Warenqualität & Verderblichkeit: In Fugger 2 steigern alte Betriebe über Jahre hinweg die Warenqualität für höhere Preise, während Nahrungsmittel bei zu langer Lagerung verderben; beides fehlt im GDD.
+• Direktoren & Arbeitsmoral: In Fugger 2 übernehmen Verwalter gegen Gehalt die Steuerung von Produktion und Verkauf, wobei ihre Moral von der Bezahlung abhängt; das GDD kennt zwar Mitarbeiter mit Löhnen (wagePerTurn), aber kein Moral- oder Automatisierungs-System durch Manager.
+• Wohlstandsgefälle der Kolonien: In Fugger 2 zahlen arme Städte mehr für Grundnahrungsmittel und reiche Städte mehr für Luxusgüter; im GDD basiert die Preisfindung lediglich auf statischen Kolonie-Modifikatoren und einer Sinus-Welle.
+• Schuldturm / Insolvenz-Konsequenzen: Im GDD laufen Zinsen (5 %) bei Krediten weiter, aber es fehlt eine echte Zwangsliquidierung, Pfändung oder ein „Schuldturm“-Event bei Zahlungsunfähigkeit zum Fälligkeitstermin (loanDueTurn).
+
+2. Politik, Ämter & Rechtsprechung
+
+• Drei Karriere-Säulen & Wahlen: Fugger 2 trennt Ämter in Weltlich, Kirchlich und Militärisch und vergibt sie durch Abstimmungen/Mehrheiten; im GDD gibt es nur eine einzige lineare Konzern-Ämter-Leiter (Stufe 0–4), die schlicht gekauft wird.
+• Aktive Amtsprivilegien (Gesetze & Steuern ändern): Im GDD geben Ämter nur passive Boni (z. B. −10 % Zoll). Es fehlt die Möglichkeit, als Amtsinhaber aktiv Steuersätze für alle zu ändern, Strafmaße im Gesetzbuch anzupassen oder Konkurrenten (analog zur Exkommunikation) aus Konzern-Netzwerken auszuschließen.
+• Duelle & Wortgefechte: Das gezielte Beleidigen von Rivalen im Ratssaal sowie interaktive Ehrenduelle (um Ruf, Amt oder Leben) fehlen im GDD komplett.
+• Gewissens- & Ablass-System: Fugger 2 trennt zwischen öffentlichem Ruf und innerem Gewissen (reinigbar durch Spenden/Ablassbriefe/Reliquien); im GDD existieren nur heat, suspicion und reputation, aber keine moralische/spirituelle Reinwasch-Mechanik.
+• Gefängnisausbruch: Im GDD kann ein Gerichtsprozess zwar zu „Gefängnis“ führen, aber es fehlt die Mechanik, sich durch Verbündete oder Söldner freikaufen oder befreien zu lassen.
+
+3. Unterwelt, Militär & Reise-Gefahren
+
+• Eigene Zollstationen / Raum-Mautstellen: Analog zu den Zollburgen in Fugger 2 fehlt im GDD die Möglichkeit, eigene Handelsrouten-Blockaden oder Zollstationen zu errichten, um von durchreisenden Rivalen automatisch Maut zu kassieren.
+• Eigene Piraten-/Räuber-Basen & Eskorten: Während im GDD Piraten nur als Zufalls-Event (pirates) auftreten, konnte man in Fugger 2 eigene Räuberlager unterhalten, um Rivalen gezielt auszurauben, sowie Söldner-Eskorten für eigene Transporte anheuern.
+• Belagerungen & Kriege zwischen Sektoren: Zwar gibt es das globale Event tyrell_wallace_war, aber keine aktiven Kriege zwischen Kolonien, bei denen Handelsrouten physisch blockiert werden und die Waffen-Nachfrage explodiert, sowie keine Belagerung rivalisierender Basen mit Söldnern.
+• Sabotage-Vielfalt & Erpressung: Im GDD zieht Sabotage einem Rivalen pauschal 9.000 CR ab. Es fehlen gezielte Sabotageakte (Fabriken anzünden, Arbeiter abwerben, Depots plündern) sowie das Sammeln von Beweisen durch Spione zur Erpressung oder Anklage vor Gericht.
+
+4. Gesellschaft, Dynastie & Atmosphäre
+
+• Ausbildung der Erben & Partnerwahl: Phase 11a plant zwar Heirat und Kinder, aber in Fugger 2 gehören dazu auch das aktive Werben mit Geschenken, die Genehmigung der Ehe durch Vorgesetzte/Kirche sowie das Schicken der Nachkommen auf Universitäten zur Steigerung der Startwerte.
+• Repräsentation & Feste: Es fehlt die Möglichkeit, durch teure Bankette/Empfänge (Feste ausrichten) oder den stufenweisen Ausbau des privaten Luxus-Penthouses das Ansehen bei wichtigen Entscheidungsträgern gezielt zu pushen.
+• Tavernen-Gerüchte & Auftragskarten: Eine Neon-Bar-Gerüchteküche (die vor kommenden Katastrophen oder KI-Intrigen warnt) sowie ein optionaler Szenario-/Auftragsmodus (analog zu den Fugger 2-Auftragskarten) fehlen im GDD.
+• Katastrophen-Ökonomie: In Fugger 2 lösen Brände, Seuchen oder Hungersnöte in einzelnen Städten extreme Preisspitzen für bestimmte Güter aus; im GDD gibt es bisher nur allgemeine Wetter-Effekte (acidRain, smog, darkness) ohne echte lokale Katastrophen-Nachfrage.
+Soll ich dir für die Lücken, die am besten ins Cyberpunk-Setting passen, direkt konkrete GDD-Erweiterungen (inklusive Datenmodell-Feldern und Formeln) ausarbeiten – zum Beispiel für:
+Aktive Amtsprivilegien & Ratspolitik (ergänzend zu Phase 11b)Sabotage-Varianten, Piraten-Basen & ZollstationenWarenqualität, Arbeiter-Ratios & Katastrophen-Ökonomie
+Sag mir einfach, welche Systeme wir als Nächstes für dein GDD ausformulieren sollen!
+Hier sind weitere spezifische Lücken im Vergleich zwischen Die Fugger II und dem aktuellen GDD von Neon Dynasty:
+
+1. Produktions- & Rohstoff-System
+
+• Produktions-Obergrenze pro Kolonie: In Fugger 2 sind maximal 2 verschiedene Produktionen pro Stadt möglich, wobei jede Stadt nur eine begrenzte Auswahl an Gütern herstellen kann; im GDD ist factories ein simples Record<colonyId, goodId> (also faktisch nur 1 Fabrik-Typ pro Kolonie ohne koloniespezifische Produktionsverbote).
+• Rohstoff-Spezialisierung der Standorte: Im GDD kann (laut Abschnitt 3.4) jede Fabrik auf jeder Kolonie gebaut werden, sofern man die Rohstoffe im Frachtraum hat – in Fugger 2 konnte man Erz nur in den Bergen, Fisch nur am Meer und Wein nur in geeigneten Regionen abbauen.
+• Kriegsgüter & Unruhen: In Fugger 2 löst der massive Handel oder die Produktion von Waffen lokale Aufstände aus, wenn keine Stadtwachen vorhanden sind; im GDD existieren zwar waffen als Handelsgut (Tier I–III), aber es gibt keine Verknüpfung zwischen Waffenhandel und Kolonie-Aufständen oder Sicherheitsleveln.
+• Kartelle & Gilden-Dominanz: In Fugger 2 lassen sich Handelsgilden dominieren, um Preise festzusetzen und Konkurrenten vom Markt auszuschließen; im GDD fehlen Gilden- oder Kartell-Mechaniken komplett.
+
+2. Zeit- & Aktionsökonomie
+
+• Aktionspunkte pro Runde (Zeitverbrauch innerhalb einer Kolonie): In Fugger 2 verbraucht jeder Besuch in der Stadt (Ratssaal, Schenke, Markt) sowie jede Reise einen Teil der begrenzten Jahreszeit; im GDD kosten nur Reisen und der manuelle Klick auf Warte Züge, während man in den Menüs einer Kolonie unendlich viele Aktionen pro Turn ausführen kann.
+• Heiler, Krankheiten & Verwundungen: Im GDD altert der CEO einfach linear bis zum Tod (ab 75 Jahren); es fehlen akute Krankheiten, Verletzungen aus Kämpfen/Überfällen und teure Cyber-Docs/Kliniken, die die Lebenserwartung retten.
+
+3. Charakter-Attribute & Progression
+
+• Persönliche Kampf- & Verhandlungs-Skills: In Fugger 2 hat die eigene Spielfigur trainierbare Attribute (wie Fechtkunst/Schießkunst), die über das Überleben in Duellen und Überfällen entscheiden; im GDD haben nur angestellte Mitarbeiter (Employee) Werte wie combat oder trade, der Spieler-CEO selbst hat keine eigenen Skill-Werte.
+• Versteckte Transportmittel-Immunitäten: In Fugger 2 schalten spätere Transportmittel wie Heißluftballons oder Tauchboote komplette Immunität gegen Straßenräuber oder Seeblockaden frei; im GDD gibt es zwar ships, groundVehicles, atmosphericVehicles und spinnerUpgrades (stealth), aber keine klar definierten Spezialfahrzeuge, die bestimmte Gefahren-Typen komplett umgehen.
+
+4. Kriminalität, Kopfgelder & Justiz-Tiefe
+
+• Kopfgelder auf Rivalen aussetzen: In Fugger 2 kann man Kopfgelder auf Konkurrenten aussetzen oder teure Leibwächter für Überlandreisen buchen; im GDD gibt es nur activeReplicantHunt (Kopfgeldjagd auf NPCs), aber keine Möglichkeit, Kopfgelder auf die 3 Rivalen-Syndikate auszusetzen.
+• Begnadigung & Immunität-Missbrauch: In Fugger 2 kann der Regent Verurteilte begnadigen, und der Bischof kann Rivalen exkommunizieren; im GDD verleiht Stufe 3 (Direktor der Bio-Polizei) zwar Immunität gegen Razzien, aber es gibt keine aktive Begnadigungs- oder „Konzern-Bann“-Mechanik gegen andere.
+• Gegenseitige Anklagen mit Rivalen: Während im GDD Gerichtsprozesse nur passiv durch zu hohen suspicion-Wert ausgelöst werden, konnte man in Fugger 2 aktiv Beweise sammeln und Rivalen selbst vor Gericht zerren (und umgekehrt von der KI angeklagt werden).
+Das deckt nun auch die letzten feinen Mechaniken ab! Möchtest du, dass ich dir:
+• Eine priorisierte Liste (Top 5) der fehlenden Features erstelle, die den größten Spielspaß-Gewinn bei geringstem Code-Aufwand bringen
+• Direkt fertige TypeScript-Interfaces und Aktions-Logik für eines dieser Systeme schreibe
+Sag mir einfach, wie wir weitermachen wollen!
+
+Hier sind die allerletzten feinen Unterschiede und strukturellen Lücken zwischen Die Fugger II und deinem GDD zu Neon Dynasty:
+
+1. Spielstart & Erbe
+
+• Startkapital & Schulden-Start: In Fugger 2 startet man mit einem kleinen Erbe (750 Taler), einer kleinen Niederlassung (explizit nicht in einer mächtigen Hauptstadt), einem einfachen Karren und nur dem untersten Handelszertifikat (Tier I); im GDD startet man bereits im wichtigsten Zentrum (Earth (L.A.)) und es ist nicht definiert, ob Tier II/III der 15 TRADE_GOODS erst durch Lizenzen freigeschaltet werden müssen oder sofort handelbar sind.
+• Individuelle Start-Konfiguration: Fugger 2 lässt Spieler zu Beginn Name, Geschlecht, Religion/Zugehörigkeit und eine eigene Bannerfarbe wählen, die alle eigenen Gebäude auf der Weltkarte markiert; im GDD fehlt eine Charakter-/Konzern-Erstellung vor Spielstart (auch corporationId für Tyrell/Wallace-Startbindung ist nicht Teil der Startauswahl).
+
+2. Geografie & Stadt-Hierarchie
+
+• Provinz-/Sektor-Hauptstädte & Hierarchie: In Fugger 2 sind die 10 Städte politisch gegliedert in 3 Grafschaften (je 2 normale Städte + 1 Grafschaftshauptstadt) plus 1 übergeordnete Fürstentumshauptstadt – das bestimmt, wer über wen regiert und Steuern eintreibt; im GDD sind die 8 Kolonien geographisch vernetzt, aber politisch flach (keine Sektor-Gouverneure, die über Teil-Kolonien herrschen).
+• Spezialisierte Produktions-Standorte: In Fugger 2 hat jede Stadt ein eigenes Angebot an Rohstoffen (z. B. nur 2–3 mögliche Güter pro Stadt) und eigene „begehrte Güter“; im GDD gibt es zwar specialtyFactor (0.75 / 1.4), aber keine Beschränkung, welche Fabriken auf welcher Kolonie überhaupt gebaut werden dürfen.
+
+3. Transport, Flotte & Logistik
+
+• Sichtbare Flottenbewegung & Abfangen: In Fugger 2 bewegen sich Karren und Schiffe über mehrere Tage/Schritte sichtbar auf der Karte zwischen den Städten und können unterwegs von Zollburgen oder Räubern abgefangen werden; im GDD ist eine Reise ein sofortiger Sprung per Klick auf die Sternenkarte (locationId wechselt direkt).
+• Unterschiedliche Fahrzeug-Klassen mit Kapazitäts-/Speed-Stats: Im GDD werden zwar ships, groundVehicles und atmosphericVehicles als Typen gelistet, aber es fehlen konkrete Fahrzeuge (wie Leichter Frachter, Schwerer Erz-Transporter, Stealth-Kurier) mit eigenen Laderaum-, Treibstoff- und Geschwindigkeitswerten.
+
+4. Kriminalität, Justiz & Soziales
+
+• Öffentliche Demütigung & Ruf-Mechaniken: In Fugger 2 gibt es den Pranger (nach Gerichtsurteilen) sowie das gezielte Streuen von Gerüchten/Verleumdungen über Rivalen in der Schenke, um deren Wahlchancen oder Heiratsaussichten zu sabotieren; im GDD fehlen Ruf-Sabotage und öffentliche Strafen.
+• Alchemie & Tech-Forschung: Fugger 2 bietet Alchemisten/Forschung zur Freischaltung spezieller Vorteile; im GDD gibt es zwar das tech-Attribut bei Mitarbeitern und spinnerUpgrades, aber keinen eigenen Forschungsbaum (z. B. für Cyberware, Klon-Stabilität oder Antriebstechnik).
+
+5. UI, Feedback & Spielabschluss
+
+• Fahrende Händler & zeitlich begrenzte Auktionen: Analog zu den Jahrmärkten in Fugger 2 fehlen im GDD temporäre Schwarzmarkt-Auktionen oder vorbeiziehende Schmuggler-Konvois auf bestimmten Kolonien, die nur 1–2 Turns lang seltene Items, Proto-Cyberware oder Spezialfahrzeuge anbieten.
+• Chronik & Statistik-Vergleich am Spielende: Fugger 2 bietet eine ausführliche Familien- und Vermögenschronik sowie einen direkten Vergleich mit den KI-Dynastien; im GDD ist das Endgame/Highscore-System erst für Phase 10 geplant.
+Damit haben wir nun wirklich jeden Winkel beider Spiele verglichen! Sollen wir als Nächstes:
+• Ein kompaktes „Fugger-Parity-Update“ (Phase 12) direkt im Format deines GDDs formulieren
+• Oder uns ein konkretes System (z. B. Sektor-Hierarchie, Handelslizenzen oder Piraten-Abfangmechanik) für den Code vornehmen?

@@ -8,7 +8,6 @@ export default function ColonyInfoMenu({
   onClose: () => void;
 }) {
   const { colony } = useGame();
-  const wealthCoins = '●'.repeat(colony.wealth || 5);
 
   return (
     <div className="relative rounded-xl overflow-hidden shadow-lg border border-cyan-500/30 bg-slate-950/80 backdrop-blur-lg">
@@ -30,33 +29,38 @@ export default function ColonyInfoMenu({
         </div>
 
         {/* Grunddaten */}
-        <div className="space-y-1 mb-3 text-sm font-bold tracking-wide">
+        <div className="space-y-2 mb-3">
           <div className="flex justify-between border-b border-slate-700/30 pb-1">
-            <span className="text-slate-400">Einwohner:</span>
-            <span className="text-slate-200 font-mono">{colony.population?.toLocaleString('de-DE') || '18.399'}</span>
+            <span className="text-slate-400 text-sm">Einwohner:</span>
+            <span className="text-slate-200 font-mono text-sm">{colony.population?.toLocaleString('de-DE') || '18.399'}</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-400">Reichtum:</span>
+              <span className="text-xs font-mono text-cyan-400">{Math.round(((colony.wealth || 5) / 10) * 100)}%</span>
+            </div>
+            <div className="wealth-bar">
+              <div className="wealth-bar-fill" style={{ width: `${Math.min(100, ((colony.wealth || 5) / 10) * 100)}%` }} />
+            </div>
           </div>
           <div className="flex justify-between border-b border-slate-700/30 pb-1">
-            <span className="text-slate-400">Reichtum:</span>
-            <span className="text-cyan-400 font-mono tracking-widest">{wealthCoins}</span>
+            <span className="text-slate-400 text-sm">Steuer:</span>
+            <span className="text-slate-200 text-sm">{colony.taxRate || '15%'}</span>
           </div>
           <div className="flex justify-between border-b border-slate-700/30 pb-1">
-            <span className="text-slate-400">Steuer:</span>
-            <span className="text-slate-200">{colony.taxRate || '15%'}</span>
+            <span className="text-slate-400 text-sm">Lohnniveau:</span>
+            <span className="text-slate-200 text-sm">{colony.wageLevel || 'normal'}</span>
           </div>
           <div className="flex justify-between border-b border-slate-700/30 pb-1">
-            <span className="text-slate-400">Lohnniveau:</span>
-            <span className="text-slate-200">{colony.wageLevel || 'normal'}</span>
-          </div>
-          <div className="flex justify-between border-b border-slate-700/30 pb-1">
-            <span className="text-slate-400">Katastrophe:</span>
-            <span className="text-slate-200">{colony.disaster || 'Keine'}</span>
+            <span className="text-slate-400 text-sm">Katastrophe:</span>
+            <span className="text-slate-200 text-sm">{colony.disaster || 'Keine'}</span>
           </div>
         </div>
 
         {/* Produktion & begehrte Güter */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
-          <div className="border border-slate-700/50 bg-slate-900/40 p-2 rounded">
-            <h3 className="text-xs font-black text-cyan-400 mb-1 uppercase tracking-wider border-b border-slate-700/30 pb-0.5">
+          <div className="border border-cyan-500/30 bg-slate-900/40 p-2 rounded card-transition glow-cyan">
+            <h3 className="text-xs font-black text-cyan-400 mb-1 uppercase tracking-wider border-b border-cyan-500/30 pb-0.5">
               Hauptproduktion
             </h3>
             <div className="text-lg md:text-xl flex gap-1 flex-wrap">
@@ -68,8 +72,8 @@ export default function ColonyInfoMenu({
             </div>
           </div>
 
-          <div className="border border-slate-700/50 bg-slate-900/40 p-2 rounded">
-            <h3 className="text-xs font-black text-cyan-400 mb-1 uppercase tracking-wider border-b border-slate-700/30 pb-0.5">
+          <div className="border border-amber-500/30 bg-slate-900/40 p-2 rounded card-transition glow-amber">
+            <h3 className="text-xs font-black text-amber-400 mb-1 uppercase tracking-wider border-b border-amber-500/30 pb-0.5">
               Begehrte Güter
             </h3>
             <div className="text-lg md:text-xl flex gap-1 flex-wrap">
@@ -83,7 +87,7 @@ export default function ColonyInfoMenu({
         </div>
 
         {/* Lager-Eröffnung */}
-        <div className="border-2 border-cyan-500/50 bg-slate-900/30 rounded-lg p-3">
+        <div className="border-2 border-cyan-500/50 bg-slate-900/30 rounded-lg p-3 card-transition glow-cyan">
           <h3 className="text-sm font-black text-cyan-400 mb-2 uppercase tracking-wider">
             Lager eröffnen
           </h3>
@@ -95,7 +99,7 @@ export default function ColonyInfoMenu({
           {onBuy && (
             <button
               onClick={onBuy}
-              className={`w-full py-1 font-black text-xs uppercase tracking-widest rounded shadow-lg transition-all bg-cyan-600/20 border-cyan-500 text-cyan-200 hover:bg-cyan-500/30 hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] cursor-pointer`}
+              className={`w-full py-1.5 font-black text-xs uppercase tracking-widest rounded shadow-lg transition-all bg-cyan-600/20 border-cyan-500 text-cyan-200 hover:bg-cyan-500/30 hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:glow-cyan cursor-pointer`}
             >
               Lager eröffnen
             </button>

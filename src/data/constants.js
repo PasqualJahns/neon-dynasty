@@ -34,6 +34,17 @@ export const SECTOR_COST = 45;
 export const QUARTER_MONTHS = 3;
 
 export const STORAGE_KEY = 'neon_dynasty_save_v1';
+export const HIGHSCORE_KEY = 'neon_dynasty_highscore_v1';
+export const OFFICE_VICTORY_LEVEL = 4;
+
+export const FACTORY_COST = 12000;
+export const CARGO_EXPANSION_COST = 8000;
+export const CREDIT_LOAN_AMOUNT = 15000;
+export const CREDIT_INTEREST_RATE = 0.05;
+export const CREDIT_LOAN_DUE_TURNS = 12;
+export const SABOTAGE_COST = 5000;
+export const SABOTAGE_PENALTY = 9000;
+export const CLONE_COST = 20000;
 
 // Fugger 2: Erntezyklus / saisonale Preis-Modi (alle 48 Turns = 1 Jahr, 4 Saisons à 12 Turns)
 export const SEASONS = ['frühling', 'sommer', 'herbst', 'winter'];
