@@ -110,7 +110,7 @@ export default function DepotMenu({
           <p className="text-[10px] text-slate-500 font-mono mb-2">
             Kosten:{' '}
             <span className="font-bold text-slate-200">
-              {depotData.level === 0 ? DEPOT_COST : DEPOT_UPGRADE_COST}.toLocaleString('de-DE')
+              {(depotData.level === 0 ? DEPOT_COST : DEPOT_UPGRADE_COST).toLocaleString('de-DE')}
             </span>{' '}
             CR
           </p>

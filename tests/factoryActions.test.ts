@@ -64,12 +64,26 @@ const baseState: GameState = {
 } as GameState;
 
 describe('buildFactoryAction', () => {
-  it('baut eine Fabrik und zieht die Kosten ab', () => {
+  it('baut eine Fabrik und zieht die Kosten ab (Earth, Risiko low = Basispreis)', () => {
     const result = buildFactoryAction(baseState, earth, 'he3');
     expect(result).not.toBeNull();
     expect(result!.credits).toBe(15000 - 12000);
     expect(result!.factories['earth']).toBe('he3');
     expect(result!.logs[0]).toContain('errichtet');
+  });
+
+  it('skaliert die Kosten mit Kolonie-Risiko (high = Faktor 1.4)', () => {
+    const orion = COLONIES.find((c) => c.id === 'orion') as Colony;
+    const state = { ...baseState, credits: 20000 };
+    const result = buildFactoryAction(state, orion, 'he3');
+    expect(result).not.toBeNull();
+    expect(result!.credits).toBe(20000 - 16800);
+  });
+
+  it('lehnt den Bau auf High-Risk-Kolonie ab, wenn Credits nicht reichen', () => {
+    const orion = COLONIES.find((c) => c.id === 'orion') as Colony;
+    const state = { ...baseState, credits: 15000 };
+    expect(buildFactoryAction(state, orion, 'he3')).toBeNull();
   });
 
   it('lehnt ab bei zu wenig Credits', () => {

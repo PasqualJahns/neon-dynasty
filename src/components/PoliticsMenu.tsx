@@ -1,5 +1,5 @@
 import { OFFICES } from '../data/gameData';
-import { OFFICE_VICTORY_LEVEL } from '../data/constants';
+import { buyOfficeAction } from '../services/officeActions';
 import { sound } from '../utils/soundEngine';
 import { useGame } from '../context/GameContext';
 
@@ -54,14 +54,7 @@ export default function PoliticsMenu({
                           return addLog('Zu wenig CR für Wahlkampf!');
                         }
                         sound.playSuccess();
-                        dispatch((prev) => ({
-                          ...prev,
-                          credits: prev.credits - office.cost,
-                          officeIdx: office.id,
-                          victory: office.id === OFFICE_VICTORY_LEVEL,
-                          victoryAtTurn: office.id === OFFICE_VICTORY_LEVEL ? prev.turn : prev.victoryAtTurn,
-                          logs: ['[Monat ' + prev.turn + '] Beförderung zum ' + office.title + '!', ...prev.logs.slice(0, 14)]
-                        }));
+                        dispatch((prev) => buyOfficeAction(prev, office) ?? {});
                       }}
                       className="px-2.5 py-1 font-black text-[10px] uppercase tracking-widest rounded shadow transition-all bg-cyan-600/20 border-cyan-500 text-cyan-200 hover:bg-cyan-500/30 hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] cursor-pointer"
                     >

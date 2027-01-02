@@ -64,7 +64,7 @@ const baseState: GameState = {
 } as GameState;
 
 const EXPECTED_EXPORTS = [
-  'getCurrentColony', 'getUsedCargo', 'travelAction', 'transportGoodsAction',
+  'getCurrentColony', 'getUsedCargo', 'travelAction', 'transportGoodsAction', 'transportGoodsBatchAction',
   'getPrice', 'buyAction', 'sellAction', 'sellToColonyAction',
   'storeGoodAction', 'takeGoodAction', 'upgradeDepotAction',
   'buildFactoryAction', 'expandCargoCapAction',

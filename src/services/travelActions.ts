@@ -1,5 +1,6 @@
 import type { GameState, Colony, NoirEvent } from '../types/game';
-import { COLONIES, GOODS } from '../data/gameData';
+import { COLONIES, GOODS, getDepotCapacity, getDepotUsed } from '../data/gameData';
+import { getPrice } from './marketActions';
 import { NOIR_EVENTS } from '../data/events';
 import { processYearEnd } from '../data/state';
 import { getWeatherEffects, type WeatherType } from '../services/weatherActions';
@@ -117,6 +118,104 @@ export const travelAction = (
   }
 
   return next;
+};
+
+export interface TransportItem {
+  goodId: string;
+  amount: number;
+}
+
+/**
+ * Transportiert mehrere Waren gleichzeitig mit einem Schiff zu einer Kolonie.
+ * Am Ziel wird die Ware ins eigene Lagerhaus eingelagert, soweit Kapazität vorhanden ist;
+ * der Rest wird automatisch zum Zielpreis verkauft. Danach fliegt das Schiff zum Ausgangshafen zurück.
+ */
+export const transportGoodsBatchAction = (
+  state: GameState,
+  shipId: string,
+  targetColonyId: string,
+  items: TransportItem[],
+): Partial<GameState> | null => {
+  const ship = state.ships.find((s) => s.id === shipId);
+  if (!ship || !ship.active) return null;
+  if (ship.colonyId !== state.locationId) return null;
+
+  const target = COLONIES.find((c) => c.id === targetColonyId);
+  const currentColony = getCurrentColony(state);
+  if (!target || !currentColony.connections.includes(targetColonyId)) return null;
+  if (items.length === 0) return null;
+
+  const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
+  if (totalAmount <= 0 || totalAmount > ship.cargoCap) return null;
+
+  const fuelCost = target.risk === 'high' ? 800 : target.risk === 'medium' ? 500 : 300;
+  if (state.credits < fuelCost) return null;
+
+  const nextCargo = { ...state.cargo };
+  const nextDepots = { ...state.depots };
+  const nextMarket = { ...state.market };
+  const depotCap = getDepotCapacity(state.depotLevels[targetColonyId] || 0);
+  let depotUsed = getDepotUsed(nextDepots[targetColonyId]);
+  const storedNames: string[] = [];
+  const soldNames: string[] = [];
+  let saleRevenue = 0;
+
+  for (const item of items) {
+    if (item.amount <= 0) return null;
+    const available = nextCargo[item.goodId] || 0;
+    if (available < item.amount) return null;
+    const good = GOODS.find((g) => g.id === item.goodId);
+    if (!good) return null;
+    nextCargo[item.goodId] = available - item.amount;
+    if (nextCargo[item.goodId] <= 0) delete nextCargo[item.goodId];
+
+    let toSell = item.amount;
+    const depotSpace = depotCap - depotUsed;
+    const toStore = Math.min(item.amount, depotSpace);
+    if (toStore > 0) {
+      const depot = { ...(nextDepots[targetColonyId] || {}) };
+      depot[item.goodId] = (depot[item.goodId] || 0) + toStore;
+      nextDepots[targetColonyId] = depot;
+      depotUsed += toStore;
+      toSell -= toStore;
+      storedNames.push(`${toStore}x ${good.name}`);
+    }
+    if (toSell > 0) {
+      const pressure = nextMarket[targetColonyId]?.[item.goodId] || 0;
+      nextMarket[targetColonyId] = {
+        ...nextMarket[targetColonyId],
+        [item.goodId]: Math.max(-0.5, pressure - toSell * (good.marketSensitivity || 0)),
+      };
+      saleRevenue += Math.round(getPrice(state, target, good) * toSell);
+      soldNames.push(`${toSell}x ${good.name}`);
+    }
+  }
+
+  // Rückkehr des Schiffs zum Ausgangshafen; es bleibt dort wieder einsatzbereit.
+  const nextShips = state.ships.map((s) =>
+    s.id === shipId ? { ...s, colonyId: currentColony.id, active: true } : s,
+  );
+
+  const outcomeLog = [
+    storedNames.length > 0 ? `Eingelagert: ${storedNames.join(', ')}.` : '',
+    soldNames.length > 0
+      ? `Automatisch verkauft: ${soldNames.join(', ')} (+${saleRevenue} CR).`
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return {
+    credits: state.credits - fuelCost + saleRevenue,
+    cargo: nextCargo,
+    depots: nextDepots,
+    market: nextMarket,
+    ships: nextShips,
+    logs: [
+      `[Monat ${state.turn}] Transport nach ${target.name} abgeschlossen. ${outcomeLog} Schiff zurück auf ${currentColony.name}.`,
+      ...state.logs.slice(0, 14),
+    ],
+  };
 };
 
 export const transportGoodsAction = (

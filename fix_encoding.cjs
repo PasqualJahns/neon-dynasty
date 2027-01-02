@@ -1,0 +1,13 @@
+const fs = require('fs');
+let c = fs.readFileSync('c:/Users/pasqu/OneDrive/Dokumente/neon-dynasty/src/App.jsx', 'utf8');
+c = c.replace(/Ã¼/g, 'ü');
+c = c.replace(/Ã¶/g, 'ö');
+c = c.replace(/Ã¤/g, 'ä');
+c = c.replace(/Ã„/g, 'Ä');
+c = c.replace(/Ã–/g, 'Ö');
+c = c.replace(/Ãœ/g, 'Ü');
+c = c.replace(/â€Â/g, '\u2190');
+c = c.replace(/â‚¬Â¢/g, '\u20AC');
+c = c.replace(/â€¢/g, '\u2022');
+fs.writeFileSync('c:/Users/pasqu/OneDrive/Dokumente/neon-dynasty/src/App.jsx', c, 'utf8');
+console.log('Encoding fixed');

@@ -25,8 +25,9 @@ export const getPrice = (
   if (isDesiredGood(colony.id, good.id)) specialtyFactor *= 1.4;
   const season = getCurrentSeason(turn);
   const seasonalMod = SEASONAL_CATEGORY_MODIFIERS[season]?.[good.category] ?? 1;
+  const minPrice = Math.max(1, Math.round(good.basePrice * 0.25));
   return Math.max(
-    25,
+    minPrice,
     Math.round(
       good.basePrice *
         mod *

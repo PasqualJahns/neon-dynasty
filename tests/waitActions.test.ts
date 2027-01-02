@@ -83,12 +83,19 @@ describe('advanceTurn / waitMultipleTurns-Logik', () => {
     expect(floored.heat).toBe(0);
   });
 
-  it('zieht Kreditzinsen ab und erhöht die Schuld', () => {
+  it('zieht Kreditzinsen ab, ohne die Schuld zu erhöhen (Simple Zins)', () => {
     const state = { ...baseState, loanAmount: 1000, loanInterestRate: 0.1, credits: 5000 };
     const next = advanceTurn(state);
     expect(next.credits).toBe(4900);
-    expect(next.loanAmount).toBe(1100);
+    expect(next.loanAmount).toBe(1000);
     expect(next.logs[0]).toContain('Zinsen');
+  });
+
+  it('kapitalisiert unbezahlte Zinsen bei zu wenig Credits', () => {
+    const state = { ...baseState, loanAmount: 1000, loanInterestRate: 0.1, credits: 50 };
+    const next = advanceTurn(state);
+    expect(next.credits).toBe(0);
+    expect(next.loanAmount).toBe(1050);
   });
 
   it('fügt einen Log-Eintrag hinzu', () => {

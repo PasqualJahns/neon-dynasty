@@ -1,0 +1,158 @@
+const fs = require('fs');
+const p = 'c:/Users/pasqu/OneDrive/Dokumente/neon-dynasty/src/App.tsx';
+const content = `import React, { useState, useEffect } from 'react';
+import { useGame } from './context/GameContext';
+import { Header } from './components/Header';
+import { Starmap } from './components/Starmap';
+import { ColonyScene } from './components/ColonyScene';
+import { ColonyInfoMenu } from './components/ColonyInfoMenu';
+import { ProductionMenuShell } from './components/ProductionMenuShell';
+import { SektorenMenu } from './components/SektorenMenu';
+import { DockMenu } from './components/DockMenu';
+import { TownHallMenu } from './components/TownHallMenu';
+import { ExchangeMenu } from './components/ExchangeMenu';
+import { DepotMenu } from './components/DepotMenu';
+import { BankMenu } from './components/BankMenu';
+import { PoliticsMenu } from './components/PoliticsMenu';
+import { DynastyMenu } from './components/DynastyMenu';
+import { ColonyAmbientFX } from './components/ColonyAmbientFX';
+import { COLONIES } from './data/gameData';
+import { Good } from './types/game';
+
+export default function App() {
+  const {
+    gameState,
+    colony,
+    buy,
+    resetGame,
+  } = useGame();
+
+  const [selectedColonyId, setSelectedColonyId] = useState<string | null>(gameState.locationId);
+  const [activeBuilding, setActiveBuilding] = useState<string | null>(null);
+  const [lastSaved, setLastSaved] = useState('Aktiv');
+  const [isMuted, setIsMuted] = useState(false);
+  const [isMusicOn, setIsMusicOn] = useState(false);
+
+  const handleSelectColony = (id: string) => {
+    setSelectedColonyId(id);
+    setActiveBuilding('production');
+  };
+
+  const handleOpenBuilding = (buildingId: string) => {
+    if (buildingId === 'dock') {
+      setSelectedColonyId(null);
+      setActiveBuilding(null);
+    } else {
+      setActiveBuilding(buildingId);
+    }
+  };
+
+  const handleBuy = (good: Good, amount: number = 1) => {
+    buy(good, amount);
+  };
+
+  const toggleMute = () => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    sound.setMuted(nextMuted);
+    if (!nextMuted) sound.playClick();
+  };
+
+  const toggleMusic = () => {
+    const playing = sound.toggleBGM();
+    setIsMusicOn(playing);
+    if (playing && isMuted) {
+      setIsMuted(false);
+      sound.setMuted(false);
+    }
+  };
+
+  useEffect(() => {
+    setLastSaved('Gespeichert');
+    setTimeout(() => setLastSaved('Aktiv'), 2000);
+  }, [gameState]);
+
+  const isInColony = selectedColonyId !== null;
+  const currentColony = colony;
+
+  return (
+    <div
+      className="min-h-screen bg-slate-950 text-slate-100 p-4 font-sans bg-cover bg-center bg-fixed"
+      style={{
+        backgroundImage: \`linear-gradient(to bottom, rgba(2, 6, 23, 0.86), rgba(2, 6, 23, 0.94)), url('/starmap.jpg')\`,
+      }}
+    >
+      <Header
+        gameState={gameState}
+        lastSaved={lastSaved}
+        isMuted={isMuted}
+        setIsMuted={setIsMuted}
+        isMusicOn={isMusicOn}
+        setIsMusicOn={setIsMusicOn}
+        toggleMute={toggleMute}
+        toggleMusic={toggleMusic}
+        resetGame={resetGame}
+      />
+
+      <main className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 bg-slate-950/80 backdrop-blur-lg border border-cyan-500/30 rounded-xl p-4">
+          {!selectedColonyId && (
+            <Starmap
+              gameState={gameState}
+              selectedColonyId={selectedColonyId}
+              setSelectedColonyId={setSelectedColonyId}
+              handleSelectColony={handleSelectColony}
+            />
+          )}
+          {selectedColonyId && !activeBuilding && (
+            <ColonyScene
+              selectedColonyId={selectedColonyId}
+              setSelectedColonyId={setSelectedColonyId}
+              activeBuilding={activeBuilding}
+              setActiveBuilding={setActiveBuilding}
+              currentColony={currentColony}
+              gameState={gameState}
+              mousePos={{ x: 0, y: 0 }}
+            />
+          )}
+          {isInColony && activeBuilding && (
+            <div className="space-y-6">
+              {activeBuilding === 'dock' && <DockMenu setActiveBuilding={setActiveBuilding} />}
+              {activeBuilding === 'townhall' && <TownHallMenu setActiveBuilding={setActiveBuilding} />}
+              {activeBuilding === 'exchange' && <ExchangeMenu setActiveBuilding={setActiveBuilding} />}
+              {activeBuilding === 'depot' && <DepotMenu setActiveBuilding={setActiveBuilding} />}
+              {activeBuilding === 'bank' && <BankMenu setActiveBuilding={setActiveBuilding} />}
+              {activeBuilding === 'politics' && <PoliticsMenu setActiveBuilding={setActiveBuilding} />}
+              {activeBuilding === 'dynasty' && <DynastyMenu setActiveBuilding={setActiveBuilding} />}
+              {activeBuilding === 'sektoren' && (
+                <SektorenMenu
+                  setActiveBuilding={setActiveBuilding}
+                  setSelectedColonyId={setSelectedColonyId}
+                />
+              )}
+            </div>
+          )}
+          {activeBuilding === 'production' && (
+            <ProductionMenuShell
+              setActiveBuilding={setActiveBuilding}
+              setSelectedColonyId={setSelectedColonyId}
+            />
+          )}
+        </div>
+
+        <div className="lg:col-span-1 bg-slate-950/80 backdrop-blur-lg border border-cyan-500/30 rounded-xl p-6">
+          <ColonyInfoMenu
+            onBuy={handleBuy}
+            onClose={() => setSelectedColonyId(null)}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}
+`;
+fs.writeFileSync(p, content, 'utf8');
+console.log('App.tsx rewritten');
+`;
+fs.writeFileSync('c:/Users/pasqu/OneDrive/Dokumente/neon-dynasty/rewrite_app.cjs', content, 'utf8');
+console.log('Script written');

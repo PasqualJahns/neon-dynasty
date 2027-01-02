@@ -1,7 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
-import { travelAction, transportGoodsAction } from '../src/services/travelActions';
+import { travelAction, transportGoodsAction, transportGoodsBatchAction } from '../src/services/travelActions';
 import type { GameState } from '../src/types/state';
 import type { Colony, Ship } from '../src/types/game';
+import { COLONIES, GOODS } from '../src/data/gameData';
+import { getPrice } from '../src/services/marketActions';
 
 const mockColonies: Colony[] = [
   { id: 'earth', name: 'Earth', connections: ['luna', 'mars'], risk: 'low' },
@@ -111,6 +113,82 @@ describe('transportGoodsAction', () => {
     const state = { ...baseState, credits: 100 };
     const result = transportGoodsAction(state, 'ship-1', 'mars', 'he3', 1);
     expect(result).toBeNull();
+  });
+});
+
+describe('transportGoodsBatchAction', () => {
+  it('verkauft Waren automatisch am Ziel wenn kein Lagerhaus vorhanden ist und das Schiff fliegt zurück', () => {
+    const result = transportGoodsBatchAction(baseState, 'ship-1', 'mars', [
+      { goodId: 'he3', amount: 4 },
+      { goodId: 'ore', amount: 3 },
+    ]);
+
+    expect(result).not.toBeNull();
+    expect(result?.cargo['he3']).toBe(6);
+    expect(result?.cargo['ore']).toBe(2);
+
+    const target = COLONIES.find((c) => c.id === 'mars')!;
+    const he3 = GOODS.find((g) => g.id === 'he3')!;
+    const ore = GOODS.find((g) => g.id === 'ore')!;
+    const expectedRevenue = getPrice(baseState, target, he3) * 4 + getPrice(baseState, target, ore) * 3;
+    expect(result?.credits).toBe(100000 - 500 + Math.round(expectedRevenue));
+    expect(result?.depots?.['mars']).toBeUndefined();
+
+    const shipped = result?.ships?.find((s) => s.id === 'ship-1');
+    expect(shipped?.colonyId).toBe('earth');
+    expect(shipped?.active).toBe(true);
+    expect(result?.logs?.[0]).toContain('Automatisch verkauft');
+  });
+
+  it('lagert Waren ins eigene Lagerhaus am Ziel ein, wenn Kapazität ausreicht', () => {
+    const state = { ...baseState, depotLevels: { mars: 1 }, depots: {} };
+    const result = transportGoodsBatchAction(state, 'ship-1', 'mars', [
+      { goodId: 'he3', amount: 4 },
+      { goodId: 'ore', amount: 3 },
+    ]);
+
+    expect(result).not.toBeNull();
+    expect(result?.depots?.['mars']?.['he3']).toBe(4);
+    expect(result?.depots?.['mars']?.['ore']).toBe(3);
+    expect(result?.credits).toBe(100000 - 500); // kein Verkauf, nur Treibstoff
+    expect(result?.logs?.[0]).toContain('Eingelagert');
+  });
+
+  it('lagert ein und verkauft den Rest wenn Lagerkapazität unzureichend ist', () => {
+    const state = {
+      ...baseState,
+      depotLevels: { mars: 1 }, // Kapazität 25
+      depots: { mars: { ore: 24 } }, // 24/25 belegt
+    };
+    const result = transportGoodsBatchAction(state, 'ship-1', 'mars', [
+      { goodId: 'he3', amount: 4 },
+    ]);
+
+    expect(result).not.toBeNull();
+    expect(result?.depots?.['mars']?.['he3']).toBe(1); // 1 passt noch rein
+    expect(result?.logs?.[0]).toContain('Eingelagert: 1x');
+    expect(result?.logs?.[0]).toContain('Automatisch verkauft: 3x');
+  });
+
+  it('lehnt ab wenn Gesamtmenge die Schiffskapazität überschreitet', () => {
+    const state = { ...baseState, ships: [{ ...baseShip, cargoCap: 5 }] };
+    const result = transportGoodsBatchAction(state, 'ship-1', 'mars', [
+      { goodId: 'he3', amount: 3 },
+      { goodId: 'ore', amount: 3 },
+    ]);
+    expect(result).toBeNull();
+  });
+
+  it('lehnt ab wenn eine Ware nicht ausreichend verfügbar ist', () => {
+    const result = transportGoodsBatchAction(baseState, 'ship-1', 'mars', [
+      { goodId: 'he3', amount: 5 },
+      { goodId: 'ore', amount: 999 },
+    ]);
+    expect(result).toBeNull();
+  });
+
+  it('lehnt ab bei leerer Warenliste', () => {
+    expect(transportGoodsBatchAction(baseState, 'ship-1', 'mars', [])).toBeNull();
   });
 });
 

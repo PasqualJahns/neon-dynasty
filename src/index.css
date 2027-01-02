@@ -151,3 +151,39 @@ button:focus-visible {
   transition: width 0.6s ease;
 }
 
+/* ============================================================
+   Responsive Feinschliff (Phase 9.3): Mobile-Layout <= 640px
+   - Kompakter Header, Sekundär-Statusboxen per Tailwind
+     (hidden sm:flex) ausgeblendet
+   - Kolonie-Szene kürzer, damit Menüs ohne Scroll sichtbar sind
+   - Touch-freundliche Mindesthöhe für Buttons
+   ============================================================ */
+@media (max-width: 640px) {
+  body {
+    font-size: 14px;
+  }
+  header h1 {
+    font-size: 1rem;
+  }
+  /* Subtitle "// OFF-WORLD SIMULATOR" auf Mobil ausblenden */
+  header h1 span {
+    display: none;
+  }
+  header button {
+    min-height: 40px;
+  }
+  #colony-scene {
+    height: 320px;
+  }
+  #colony-scene img {
+    height: 320px;
+  }
+}
+
+/* Auf Touch-Geräten keinen Hover-Lift (kein Hover-Feedback möglich) */
+@media (hover: none) {
+  .card-transition:hover {
+    transform: none;
+  }
+}
+

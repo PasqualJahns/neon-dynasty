@@ -1,5 +1,6 @@
 import { createContext, useContext, useReducer, useCallback, useEffect, useRef } from 'react';
 import type { GameState, Colony, Good, Updater, NoirEvent, Rival } from '../types/game';
+import type { TransportItem } from '../services/travelActions';
 import type { EmployeeRole, Employee } from '../types/state';
 import { INITIAL_STATE, STORAGE_KEY } from '../data/gameData';
 import { CREDIT_INTEREST_RATE, CREDIT_LOAN_DUE_TURNS } from '../data/constants';
@@ -8,6 +9,7 @@ import { useToast } from '../hooks/useToast';
 import {
   travelAction,
   transportGoodsAction,
+  transportGoodsBatchAction,
   buyAction,
   sellAction,
   sellToColonyAction,
@@ -106,6 +108,11 @@ interface GameContextType {
     goodId: string,
     amount: number,
   ) => void;
+  transportGoodsBatch: (
+    shipId: string,
+    targetColonyId: string,
+    items: { goodId: string; amount: number }[],
+  ) => void;
   buy: (good: Good, amount?: number) => void;
   sell: (good: Good, amount?: number) => void;
   sellToColony: (goodId: string, amount: number, targetColonyId: string) => void;
@@ -182,9 +189,13 @@ function gameReducer(state: GameState, updater: Updater<GameState>): GameState {
 export function advanceTurn(state: GameState): GameState {
   const nextTurn = (state.turn || 1) + 1;
   const nextTimeOfDay = state.timeOfDay === 'day' ? 'night' : 'day';
-  const interest = Math.floor(((state.loanAmount || 0) * (state.loanInterestRate || CREDIT_INTEREST_RATE)) * 100) / 100;
-  const nextCredits = Math.max(0, (state.credits || 0) - interest);
-  const nextLoanAmount = interest > 0 ? (state.loanAmount || 0) + interest : state.loanAmount || 0;
+  // Simple Zinsen (kein Zinseszins): Zinsen werden aus den Credits bezahlt;
+  // nur ein eventueller Fehlbetrag wird der Kreditschuld zugeschlagen.
+  const interestGross = Math.floor(((state.loanAmount || 0) * (state.loanInterestRate || CREDIT_INTEREST_RATE)) * 100) / 100;
+  const interestPaid = Math.min(state.credits || 0, interestGross);
+  const interestUnpaid = Math.round((interestGross - interestPaid) * 100) / 100;
+  const nextCredits = Math.max(0, (state.credits || 0) - interestPaid);
+  const nextLoanAmount = interestUnpaid > 0 ? (state.loanAmount || 0) + interestUnpaid : (state.loanAmount || 0);
   const nextHeat = Math.max(0, (state.heat || 0) - 1);
   const nextStockPrices: Record<string, number> = {};
   for (const [id, price] of Object.entries(state.stockPrices || {})) {
@@ -200,8 +211,8 @@ export function advanceTurn(state: GameState): GameState {
     heat: nextHeat,
     stockPrices: nextStockPrices,
     logs: [
-      interest > 0
-        ? `[Turn ${nextTurn}] Zinsen ${interest.toLocaleString('de-DE')} CR fällig. Heat ${nextHeat}.`
+      interestGross > 0
+        ? `[Turn ${nextTurn}] Zinsen ${interestGross.toLocaleString('de-DE')} CR fällig. Heat ${nextHeat}.`
         : `[Turn ${nextTurn}] Zeit vergangen. Heat ${nextHeat}.`,
       ...state.logs.slice(0, 14),
     ],
@@ -390,6 +401,19 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     ) => {
       dispatchAction((state) => transportGoodsAction(state, shipId, targetColonyId, goodId, amount));
       addLog(`Waren per Schiff transportiert (${amount}x ${goodId}).`);
+    },
+    [dispatchAction, addLog],
+  );
+
+  const transportGoodsBatch = useCallback(
+    (
+      shipId: string,
+      targetColonyId: string,
+      items: TransportItem[],
+    ) => {
+      dispatchAction((state) => transportGoodsBatchAction(state, shipId, targetColonyId, items));
+      const summary = items.map((i) => `${i.amount}x ${i.goodId}`).join(', ');
+      addLog(`Waren per Schiff transportiert (${summary}).`);
     },
     [dispatchAction, addLog],
   );
@@ -917,6 +941,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     getPrice: (c, g) => getPrice(gameState, c, g),
     travel,
     transportGoods,
+    transportGoodsBatch,
     buy,
     sell,
     sellToColony,

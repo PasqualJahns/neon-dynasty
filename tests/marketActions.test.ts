@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { getPrice, buyAction, sellAction, sellToColonyAction } from '../src/services/marketActions';
 import type { GameState } from '../src/types/state';
 import type { Colony, Good } from '../src/types/game';
-import { COLONIES, GOODS, PRODUCTION_GOODS } from '../src/data/gameData';
+import { COLONIES, GOODS, PRODUCTION_GOODS, TRADE_GOODS } from '../src/data/gameData';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -69,10 +69,18 @@ const baseState: GameState = {
 } as GameState;
 
 describe('getPrice', () => {
-  it('liefert eine numerische Preisangabe >= Mindestpreis', () => {
+  it('liefert eine numerische Preisangabe >= dynamischem Mindestpreis (basePrice * 0.25)', () => {
     const price = getPrice(baseState, earth, he3);
     expect(typeof price).toBe('number');
-    expect(price).toBeGreaterThanOrEqual(25);
+    expect(price).toBeGreaterThanOrEqual(30);
+  });
+
+  it('günstige Güter (basePrice 6) haben einen Mindestpreis von 2 statt harter 25er-Grenze', () => {
+    const korn = TRADE_GOODS.find((g) => g.id === 'korn');
+    if (!korn) throw new Error('korn missing');
+    const price = getPrice(baseState, earth, korn);
+    expect(price).toBeGreaterThanOrEqual(2);
+    expect(price).toBeLessThan(25);
   });
 });
 

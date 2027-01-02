@@ -32,15 +32,76 @@ export default function ProductionMenuShell({
   setActiveBuilding: (id: string | null) => void;
   setSelectedColonyId: (id: string | null) => void;
 }) {
-  const { gameState, travel, transportGoods } = useGame();
+  const { gameState, travel, transportGoods, transportGoodsBatch, openBranchOffice } = useGame();
   const { credits, turn, year, officeIdx, locationId } = gameState;
   const currentColony = COLONIES.find((c: any) => c.id === locationId);
   const month = ((turn - 1) % 12) + 1;
   const quarter = Math.ceil(month / 3);
+  const hasBranchOffice = !!gameState.branchOffices?.[locationId];
 
   const [activeSubmenu, setActiveSubmenu] = useState<ProductionSubmenu>('overview');
 
   const officeTitles = ['Frachtpilot', 'Inspektor', 'Kommissar', 'Direktor', 'Gouverneur'];
+
+  // Ohne Kontor darf auf der Kolonie weder produziert noch gelagert werden:
+  // Kontormenü ausblenden und stattdessen Eröffnungs-Dialog mit Kaufoption anzeigen.
+  if (!hasBranchOffice) {
+    const buyCost = currentColony?.buyCost ?? 0;
+    const canAfford = credits >= buyCost;
+    return (
+      <div className="relative rounded-xl overflow-hidden shadow-lg border border-amber-500/40">
+        <div className="absolute inset-0 bg-[#2a1f10]/10 pointer-events-none" />
+        <div className="relative z-10 p-4 md:p-6 text-[#3a2e1e] space-y-4">
+          <button
+            onClick={() => {
+              setActiveBuilding?.(null);
+              setSelectedColonyId?.(null);
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 font-black text-[10px] uppercase tracking-widest rounded shadow transition-all bg-cyan-600/20 border-cyan-500 text-cyan-200 hover:bg-cyan-500/30 cursor-pointer"
+            title="Zurück zur Sternenkarte"
+          >
+            ← Zurück zur Sternenkarte
+          </button>
+          <div className="border border-amber-500/40 bg-slate-900/60 rounded-lg p-4 space-y-3">
+            <h2 className="text-sm font-black text-amber-300 uppercase tracking-wider">
+              Kontor auf {currentColony?.name ?? locationId} eröffnen
+            </h2>
+            <p className="text-xs text-slate-300">
+              Auf {currentColony?.name ?? locationId} besitzt du noch kein Kontor. Ohne Kontor kannst
+              du hier weder produzieren noch Waren lagern.
+            </p>
+            <p className="text-xs text-slate-300">
+              Gründungskosten:{' '}
+              <span className="font-bold text-amber-200">{fmtCredits(buyCost)}</span> · Guthaben:{' '}
+              <span className="font-bold text-cyan-200">{fmtCredits(credits)}</span>
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => openBranchOffice(locationId)}
+                disabled={!canAfford}
+                className={
+                  canAfford
+                    ? 'flex-1 px-4 py-2 rounded-lg bg-amber-600/20 border border-amber-500 text-amber-200 font-black text-xs uppercase tracking-widest hover:bg-amber-500/30 hover:border-amber-400 cursor-pointer transition-all'
+                    : 'flex-1 px-4 py-2 rounded-lg bg-slate-950/70 text-slate-500 border border-slate-700/60 font-black text-xs uppercase tracking-widest cursor-not-allowed'
+                }
+              >
+                {canAfford ? '🏢 Kontor eröffnen' : 'Nicht genug Credits'}
+              </button>
+              <button
+                onClick={() => {
+                  setActiveBuilding?.(null);
+                  setSelectedColonyId?.(null);
+                }}
+                className="px-4 py-2 rounded-lg bg-slate-700/40 border border-slate-500 text-slate-200 font-black text-xs uppercase tracking-widest hover:bg-slate-600/30 cursor-pointer transition-all"
+              >
+                Abbrechen
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative rounded-xl overflow-hidden shadow-lg border border-cyan-500/30 space-y-0">
@@ -133,6 +194,7 @@ export default function ProductionMenuShell({
               gameState={gameState}
               travel={travel}
               transportGoods={transportGoods}
+              transportGoodsBatch={transportGoodsBatch}
               COLONIES={COLONIES}
             />
           )}

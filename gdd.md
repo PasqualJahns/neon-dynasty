@@ -307,7 +307,27 @@ Bei hohem Verdacht (`suspicion`) kann ein Gerichtsprozess ausgelöst werden. Der
 
 ### 3.28 Frachtraum-Erweiterung
 
+### 3.28 Frachtraum-Erweiterung
+
 Der Frachtraum (`cargoCap`) kann für `CARGO_EXPANSION_COST` Credits erweitert werden. Jede Erweiterung erhöht die maximale Ladungskapazität für den interstellaren Transport.
+
+### 3.28c Warenpreis-Boden (Phase 9.4 Balancing)
+
+Der Mindestpreis für Waren war früher starr auf 25 CR festgelegt (`Math.max(25, …)`), was günstige Handelsgüter (Korn 6, Fisch 8, Bier 10, …) künstlich verteuerte – ihr Preis konnte nie unter 25 fallen. Neu: `minPrice = max(1, round(basePrice × 0.25))`. Beispiel: Korn base 6 → Mindestpreis 2 CR; He-3 base 120 → Mindestpreis 30 CR. Das macht Grundnahrungsmittel handelbar, High-Tech-Güter behalten ihren Wert.
+
+### 3.29b Kredit-Zinsen: einfacher Zins statt Zinseszins (Phase 9.4 Balancing)
+
+Bisher: 5 % pro Turn auf den Kreditbetrag, Zinsen wurden **vollständig zur Schuld addiert** (Zinseszins), gleichzeitig aus den Credits abgezogen. Effektiv 1.05^12 ≈ 80 % Gesamtkosten bei 12 Turns Laufzeit.
+Neu: **Einfacher Zins** – Zinsen werden primär aus den Credits bezahlt; **nur ein nicht bezahlbarer Fehlbetrag wird der Kreditschuld zugeschlagen** (Kapitalisierung bei Zahlungsunfähigkeit). Bei ausreichenden Credits bleibt `loanAmount` konstant. Das ist fairer und entspricht Fugger-2-Logik (Zinsen = laufender Kostenblock, keine Schuldenfalle).
+### 3.30 Endgame & Siegbedingung (Phase 10)
+
+Der Kauf des höchsten Konzern-Amts (Büro-Stufe 4, `OFFICE_VICTORY_LEVEL`, „Oberster Konzern-Gouverneur", 300.000 CR) löst den Sieg aus. Die Logik ist als pure Action `buyOfficeAction(state, office)` in `src/services/officeActions.ts` gekapselt: Kosten abziehen, `officeIdx` setzen, `victory: true` und `victoryAtTurn` merken; bei zu wenig Credits wird `null` zurückgegeben (UI zeigt Fehler-Log + Error-Sound). `PoliticsMenu` nutzt diese Action.
+
+Der `VictoryScreen` (`src/components/VictoryScreen.tsx`) zeigt als Fullscreen-Overlay die Final-Statistiken (Credits, Spielzug, Jahr, CEO-Alter, Büro-Stufe) sowie den **Highscore**: der höchste je erreichte Credits-Stand bei einem Sieg wird unter `HIGHSCORE_KEY` (`neon_dynasty_highscore_v1`) in localStorage persistiert und nur überschrieben, wenn er übertroffen wird. Buttons: „Neues Spiel" (resetGame → Hauptmenü) und „Beenden" (window.close).
+
+### 3.28b Fabrik-Baukosten nach Kolonie-Risiko (Phase 9.2 Balancing)
+
+Fabrik-Baukosten sind nicht mehr flach, sondern skalieren mit dem Kolonie-Risiko über `getFactoryCost(colony.risk)`: Basispreis `FACTORY_COST` (12.000 CR) × `FACTORY_RISK_MULTIPLIER` (low ×1.0 / medium ×1.2 / high ×1.4), kaufmännisch auf 100 CR gerundet. Beispiel: Orion Rift (high) kostet 16.800 CR statt 12.000 CR. Begründung: risikoreiche Grenzkolonien mit den höchsten Preis-Modifikatoren sollen nicht zum Billigpreis erschließbar sein; sichere Kernkolonien bleiben beim Fugger-Basispreis. Die Konstanten sind in `constants.ts` und im Legacy-Doppelpass `constants.js` identisch gepflegt, da der Vite-Resolver `.js` vor `.ts` auflöst.
 
 ### 3.29 Saison-System
 
@@ -458,8 +478,8 @@ Alle Töne werden mit `OscillatorNode`, `BiquadFilterNode` und `GainNode` der We
 | 6 | Welt | Done | Offworld-Colonies, Korporations-Events, Emigration |
 | 7 | Qualitätssicherung & Stabilität | Done | Bugfix: `tickMissionsAction` läuft nicht gegen undefined `missions` ab; alle 6 `waitActions`-Tests grün |
 | 8 | Testabdeckung | Done | Vitest-Tests für `gameActions` (Barrel), `marketActions`, `depotActions`, `factoryActions`, `employeeActions`, `weatherActions`, `voightKampffActions`, `replicantHuntActions`, `offworldActions`, `corporationEvents` |
-| 9 | UI/UX & Balancing | Teilweise | UI-Feedback: Toast-System (`useToast.tsx`, `Toast.tsx`) zeigt Aktionserfolge live; offen: Warenpreise, Fabrik-Kosten, Kredit-Zinsen, Responsive-Menüs |
-| 10 | Endgame & Siegbedingung | Offen | Kauf von Büro-Stufe 4 löst Sieg aus, Siegesscreen, Highscore, Neustart-Option |
+| 9 | UI/UX & Balancing | Done | Toast-System; Fabrik-Kosten risikoskaliert via `getFactoryCost` (9.2); Responsive-Menüs (9.3); Warenpreis-Boden dynamisch `basePrice×0.25` statt starrer 25 CR (9.4); Kredit-Zinsen als einfacher Zins ohne Kapitalisierung (9.4) |
+| 10 | Endgame & Siegbedingung | Done | Kauf von Büro-Stufe 4 löst Sieg aus (`buyOfficeAction`), `VictoryScreen` mit Final-Statistiken, Highscore (`HIGHSCORE_KEY` in localStorage) und Neustart-Option; Tests: `officeActions` 4/4, `VictoryScreen` 4/4 |
 | 11a | Dynastie-Modul | Offen | Heirat, Kinder, Erbe, Generationenwechsel, `dynasty` Feld im `GameState` |
 | 11b | Politik-Update | Offen | Stadtrat pro Kolonie, Zölle/Marktgebühren beeinflussen, Bestechung |
 | 11c | Automatisierte Handelsrouten | Offen | Route definieren, Waren automatisch transportieren lassen, Unterhaltskosten |

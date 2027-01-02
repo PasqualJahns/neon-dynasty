@@ -47,6 +47,22 @@ export const SABOTAGE_COST = 5000;
 export const SABOTAGE_PENALTY = 9000;
 export const CLONE_COST = 20000;
 
+/**
+ * Fabrik-Baukosten skalieren mit dem Kolonie-Risiko (Fugger-Parity):
+ * risikoreiche Grenzkolonien sind teurer zu erschließen,
+ * sichere Kernkolonien bleiben beim Basispreis.
+ */
+export const FACTORY_RISK_MULTIPLIER: Record<string, number> = {
+  low: 1.0,
+  medium: 1.2,
+  high: 1.4,
+};
+
+export const getFactoryCost = (colonyRisk: string): number => {
+  const multiplier = FACTORY_RISK_MULTIPLIER[colonyRisk] ?? 1.0;
+  return Math.round((FACTORY_COST * multiplier) / 100) * 100;
+};
+
 // Fugger 2: Erntezyklus / saisonale Preis-Modi (alle 48 Turns = 1 Jahr, 4 Saisons à 12 Turns)
 export const SEASONS = ['frühling', 'sommer', 'herbst', 'winter'] as const;
 export const SEASON_TURNS = 12;

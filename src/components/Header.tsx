@@ -57,17 +57,17 @@ export const Header: React.FC<HeaderProps> = ({
             {Object.values(gameState.cargo || {}).reduce((a: number, b: number) => a + b, 0)} / {gameState.cargoCap}
           </span>
         </div>
-        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-cyan-500/30 card-transition">
+        <div className="hidden sm:block bg-slate-950/90 px-3 py-1.5 rounded-lg border border-cyan-500/30 card-transition">
           <span className="text-slate-400 text-xs block">ALTER / KLONE</span>
           <span className="font-mono font-bold text-cyan-300">
             {Math.floor(gameState.age)} J. ({gameState.clones})
           </span>
         </div>
-        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-cyan-500/30 card-transition">
+        <div className="hidden sm:block bg-slate-950/90 px-3 py-1.5 rounded-lg border border-cyan-500/30 card-transition">
           <span className="text-slate-400 text-xs block">MONAT</span>
           <span className="font-mono font-bold text-slate-200">{gameState.turn}</span>
         </div>
-        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-1">
+        <div className="hidden md:flex bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800 items-center gap-1">
           {gameState.timeOfDay === 'day' ? (
             <Sun className="w-3 h-3 text-amber-400" />
           ) : (
@@ -77,7 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
             {gameState.timeOfDay === 'day' ? 'Tag' : 'Nacht'}
           </span>
         </div>
-        <div className={`bg-slate-950/90 px-3 py-1.5 rounded-lg border flex items-center gap-1 ${
+        <div className={`hidden md:flex bg-slate-950/90 px-3 py-1.5 rounded-lg border items-center gap-1 ${
           gameState.weather === 'acidRain' ? 'border-rose-500 text-rose-300' :
           gameState.weather === 'smog' ? 'border-amber-500 text-amber-300' :
           gameState.weather === 'darkness' ? 'border-purple-500 text-purple-300' :
@@ -108,7 +108,7 @@ export const Header: React.FC<HeaderProps> = ({
             Heat {heat}/100
           </span>
         </div>
-        <div className="bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-1">
+        <div className="hidden md:flex bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800 items-center gap-1">
           <ShieldAlert className="w-3 h-3 text-slate-400" />
           <span className="text-xs font-mono text-slate-300">
             👮 {policeRep} / 🌑 {underworldRep}

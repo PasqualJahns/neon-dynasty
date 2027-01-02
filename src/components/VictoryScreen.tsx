@@ -11,26 +11,20 @@ export default function VictoryScreen({
   const [highscore, setHighscore] = useState(0);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(HIGHSCORE_KEY);
-      if (saved) setHighscore(parseInt(saved, 10) || 0);
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  useEffect(() => {
     if (!gameState.victory) return;
-    const finalCredits = gameState.credits || 0;
-    if (finalCredits > highscore) {
-      setHighscore(finalCredits);
-      try {
+    try {
+      // Gespeicherten Highscore direkt lesen (kein zweiter useEffect): sonst
+      // überliest ein Mount-Commit den frisch geladenen Wert und überschreibt ihn.
+      const saved = parseInt(localStorage.getItem(HIGHSCORE_KEY) ?? '0', 10) || 0;
+      const finalCredits = gameState.credits || 0;
+      setHighscore(Math.max(saved, finalCredits));
+      if (finalCredits > saved) {
         localStorage.setItem(HIGHSCORE_KEY, String(finalCredits));
-      } catch {
-        // ignore
       }
+    } catch {
+      // localStorage nicht verfügbar (z. B. Sandbox) – Highscore nur im State zeigen
     }
-  }, [gameState.victory, gameState.credits, highscore]);
+  }, [gameState.victory, gameState.credits]);
 
   return (
     <div className="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex flex-col items-center justify-center p-6 text-slate-100">
